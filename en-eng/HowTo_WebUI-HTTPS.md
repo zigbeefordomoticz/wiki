@@ -124,7 +124,7 @@ See [Plugin integration](Plugin_Integration.md) for more about the *Custom* menu
 ## What changes with HTTPS on
 
 * [`Tools/plugin-ping.py`](Plugin_Tools-folder.md#plugin-pingpy), which checks that the WebUI answers, only works over `http`: with HTTPS on, it reports the plugin as not answering.
-* A reverse proxy in front of the WebUI must then talk `https` to it, and accept its certificate. In most cases it is simpler to leave HTTPS off in the plugin and let the proxy handle it (next section).
+* A reverse proxy in front of the WebUI must then talk `https` to it, and accept its certificate. See [If a reverse proxy is already set up](#if-a-reverse-proxy-is-already-set-up).
 * The `CheckSSLCertificateValidity` setting has nothing to do with the WebUI. It is about the plugin calling the Domoticz API, when the *API base url* of the plugin hardware is an `https` address.
 
 ## Turn HTTPS off
@@ -138,5 +138,42 @@ A reverse proxy can serve the WebUI over HTTPS instead of the plugin, and **also
 * [Reverse proxy with Caddy](HowTo_Reverse-Proxy-with-Caddy.md): Caddy gets and renews a Let's Encrypt certificate for you;
 * [Reverse proxy with Apache 2](HowTo_Reverse-Proxy-with-Apache2.md);
 * [Reverse proxy with nginx](HowTo_Dashboard-Access-Basic-Auth.md).
+
+### If a reverse proxy is already set up
+
+Your browser already talks `https` to the proxy, and the proxy asks for the login. HTTPS in the plugin would only encrypt the last hop, **between the proxy and the plugin**. Whether that is worth it depends on where the proxy runs.
+
+**The proxy runs on the Domoticz machine** (the setup of the three pages above): leave HTTPS **off** in the plugin. It brings nothing:
+
+* the proxy reaches the plugin at `127.0.0.1:9440`, and that traffic never leaves the machine;
+* with a *Plugin WebUI port* of `127.0.0.1:9440`, nobody else can reach the plugin directly, so there is no plain `http` access left to protect.
+
+It also has drawbacks:
+
+* the proxy configuration must change from `http://127.0.0.1:9440` to `https://`, and accept the plugin certificate. **If you turn HTTPS on in the plugin and forget the proxy, the WebUI stops working through the proxy** (the proxy answers with an error such as *502 Bad Gateway*);
+* one more certificate to renew every year, with nothing to warn you when it expires;
+* [`plugin-ping.py`](Plugin_Tools-folder.md#plugin-pingpy) no longer works.
+
+**The proxy runs on another machine**: the traffic between the proxy and the plugin crosses your local network in clear, including what you do in the WebUI. HTTPS in the plugin encrypts it. Then:
+
+1. Turn HTTPS on in the plugin (steps 1 to 3 above).
+2. Make the *Plugin WebUI port* accept only the proxy. The plugin can't filter by address, so use the firewall of the Domoticz machine. Otherwise anyone on your network can still reach the WebUI directly, without the proxy login.
+3. Point the proxy to `https://<Domoticz server address>:9440`. With the self-signed certificate of the script, the proxy must accept a certificate it can't check:
+   * Caddy:
+
+     ```
+     reverse_proxy https://192.168.1.10:9440 {
+     	transport http {
+     		tls_insecure_skip_verify
+     	}
+     }
+     ```
+
+   * nginx: `proxy_pass https://192.168.1.10:9440;` (nginx doesn't check the certificate of the backend by default);
+   * Apache 2: `SSLProxyEngine on`, `SSLProxyVerify none`, `SSLProxyCheckPeerName off` and `SSLProxyCheckPeerExpire off`, and `https://` in the `ProxyPass` / `ProxyPassReverse` lines.
+
+   This encrypts the traffic, but the proxy doesn't check that it talks to your plugin. To have it check, use a certificate issued for the address the proxy connects to (option B), and make the proxy trust it instead of skipping the check.
+
+Whichever case you are in, the login is still the proxy's job: HTTPS in the plugin never replaces it.
 
 See also the *Security* part of [Plugin configuration](Plugin_Configuration.md#security).
