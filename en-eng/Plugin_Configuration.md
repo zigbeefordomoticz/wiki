@@ -31,7 +31,7 @@ If the WebUI doesn't open:
 The WebUI and its REST API have no login: anyone who can reach the port can manage your Zigbee network. **Don't open the port to the Internet.** To reach the WebUI from outside:
 
 * restrict the WebUI to the local machine with a *Plugin WebUI port* of `127.0.0.1:9440`, and put it behind a reverse proxy that asks for a login (see [Reverse proxy with Caddy](HowTo_Reverse-Proxy-with-Caddy.md), [Reverse proxy with Apache 2](HowTo_Reverse-Proxy-with-Apache2.md));
-* the WebUI can also be served over HTTPS by the plugin itself, with the `SSLCertificate` and `SSLPrivateKey` settings (see [WebUI Settings](WebUI_Settings.md)). This encrypts the traffic but doesn't add a login.
+* the WebUI can also be served over HTTPS by the plugin itself, with the `SSLCertificate` and `SSLPrivateKey` settings (see [Serve the WebUI over HTTPS](HowTo_WebUI-HTTPS.md)). This encrypts the traffic but doesn't add a login.
 
 See also the security notes of the [REST API](Technical/REST-API.md#security).
 
