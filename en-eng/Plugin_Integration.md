@@ -18,6 +18,7 @@ The __Custom__ menu must be visible in DomoticZ: go to __Setup > Users__ and che
 The automatic page always opens the WebUI over plain `http`, on the WebUI port, at the same host name as DomoticZ. It doesn't work when:
 
 * you open DomoticZ over `https`: the browser blocks the `http` frame;
+* the WebUI itself is served over `https` (see [Serve the WebUI over HTTPS](HowTo_WebUI-HTTPS.md#the-domoticz-custom-menu));
 * you reach DomoticZ through a reverse proxy, or from outside your home network, where the WebUI port isn't reachable.
 
 In these cases, disable the automatic menu and add your own (see below). For a reverse proxy, see the [Custom Menu section of the Caddy page](HowTo_Reverse-Proxy-with-Caddy.md#5--domoticz-custom-menu).

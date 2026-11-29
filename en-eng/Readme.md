@@ -126,6 +126,7 @@ For users who want to go further: describe a device yourself, reach the WebUI fr
   * [Get devices well integrated with the plugin (device customization)](HowTo_Device-Customization.md)
   * [Integrate Tuya TS0601 devices](HowTo_Device-Customization-TS0601.md)
   * [Model name resolution and `Conf/Local-Devices` precedence](Technical/Model-name-resolution.md)
+* [Serve the WebUI over HTTPS](HowTo_WebUI-HTTPS.md) — certificate, address, the *Custom* menu
 * Reach the WebUI from outside:
   * [Reverse proxy with Caddy](HowTo_Reverse-Proxy-with-Caddy.md)
   * [Reverse proxy with Apache 2](HowTo_Reverse-Proxy-with-Apache2.md)

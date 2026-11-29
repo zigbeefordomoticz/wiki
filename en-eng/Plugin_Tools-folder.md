@@ -171,7 +171,7 @@ python3 Tools/generate_z4d_certificates.py
 
 Restart the plugin: the WebUI is then at `https://<Domoticz server address>:9440/z4d/`. As the certificate is self-signed, your browser warns you the first time.
 
-The certificate is valid for 365 days. The script doesn't replace existing files: to renew it, delete both files, run it again and restart the plugin. To use a certificate of your own instead, set `SSLCertificate` and `SSLPrivateKey` to its files.
+The certificate is valid for 365 days. The script doesn't replace existing files: to renew it, delete both files, run it again and restart the plugin. To use a certificate of your own instead, set `SSLCertificate` and `SSLPrivateKey` to its files. The whole procedure, and what changes once HTTPS is on, is in [Serve the WebUI over HTTPS](HowTo_WebUI-HTTPS.md).
 
 ------------------------------------------------
 ## Device firmware (OTA)
