@@ -103,6 +103,7 @@ Then click *Save parameters*: they are sent to the device at its next heartbeat.
 | ZLinkyPollingLinkyMode | ZLinky polling of the Linky-mode attribute. Frequency value (or a HH:MM scheduled time) | ZLinky |
 | ZLinkyPollingPTEC | ZLinky polling of period-tariff / colour-of-day attributes. Frequency value (or a HH:MM scheduled time) | ZLinky |
 | PollingEnabled | Forces continuous polling of an end-device even when it is battery-powered. 0/1 | Battery-powered end devices |
+| PairingFastPollTimeout | Seconds the device is asked to fast poll while it is paired, so the plugin can reach it (0–16383, 0 disables it). Per-device override of the plugin setting of the same name, default 1008, see [WebUI Settings](WebUI_Settings.md). Takes effect at the next pairing | Battery devices with the Poll Control cluster (0x0020) |
 | DisableOnOffPolling | If set, skips reading the On/Off cluster (0x0006) attribute 0x0000 during polling | Lights, switches, relays |
 | DisableLevelControlPolling | If set, skips reading the Level Control cluster (0x0008) attribute 0x0000 during polling | Dimmable / level-control devices |
 | forcePollingAfterAction | Poll the device status immediately after sending it a command. 0/1 (per-device override of the global default) | All devices |

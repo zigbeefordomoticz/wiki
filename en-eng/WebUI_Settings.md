@@ -54,7 +54,7 @@ Enable the services you want to be active
 | Setting | Shown in the WebUI as | Default | Unit / values | Restart | Notes |
 | :------ | :-------------------- | :------ | :------------ | :------ | :---- |
 | `CheckSSLCertificateValidity` | Check the validity of SSL certificates | off |  | plugin restart |  |
-| `pingDevices` | Ping main-powered devices regularly to vérify their health | on |  | plugin restart | How often: `pingDevicesFeq`. |
+| `pingDevices` | Ping main-powered devices regularly to verify their health | on |  | plugin restart | How often: `pingDevicesFeq`. |
 | `pingDevicesFeq` | Frequency of regular ping main-powered devices | `3600` | s (300–86400) |  |  |
 
 ## Group management settings
@@ -157,6 +157,7 @@ Special settings for special devices or special conditions
 | `ZiGateConfigureReporting` | Let the ZiGate firmware handle Configure Reporting | on |  |  | ZiGate coordinators only. |
 | `bindingDelay` | Delay in sec after each binding command | `0.75` | s (0–5) |  |  |
 | `pairingCommandsDelay` | Delay in sec between commands sent during pairing | `0` | s (0–5) |  |  |
+| `PairingFastPollTimeout` | Fast Poll time asked of a sleepy device while pairing (0 = off) | `1008` | s (0–16383) |  | Battery devices with the Poll Control cluster only. While such a device is paired, it is asked to fast poll for this long so the plugin can reach it; afterwards each check-in is answered with a 2 s fast poll and a 6 s long poll interval (the long poll interval is not set on IKEA devices and Legrand remotes). 0 disables it. A device's own `PairingFastPollTimeout` parameter (Device Management, parameters) overrides it for that device, see [Device parameters](HowTo_Device-parameters.md). |
 
 ## Web Interface settings
 

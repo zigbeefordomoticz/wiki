@@ -87,6 +87,7 @@ NOTES = {
     "pluginLogs": "Empty means the `Logs` folder of the plugin.",
     "SSLCertificate": "Empty means `certs/server.crt` in the plugin folder. When a valid certificate and key are found, the WebUI is served over https. `Tools/generate_z4d_certificates.py` creates a self-signed pair there: see [Tools folder](Plugin_Tools-folder.md#generate_z4d_certificatespy).",
     "SSLPrivateKey": "Empty means `certs/server.key` in the plugin folder. See `SSLCertificate`.",
+    "PairingFastPollTimeout": "Battery devices with the Poll Control cluster only. While such a device is paired, it is asked to fast poll for this long so the plugin can reach it; afterwards each check-in is answered with a 2 s fast poll and a 6 s long poll interval (the long poll interval is not set on IKEA devices and Legrand remotes). 0 disables it. A device's own `PairingFastPollTimeout` parameter (Device Management, parameters) overrides it for that device, see [Device parameters](HowTo_Device-parameters.md).",
 }
 
 # Settings whose definition depends on the coordinator family. SETTINGS holds the ZiGate
