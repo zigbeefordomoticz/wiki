@@ -20,7 +20,7 @@ Once done:
 * Caddy runs on the same machine as Domoticz. If it does not, see the note at the end of step 1.
 * Domoticz listens on port `8080`, the plugin WebUI on `9440`. Replace them with your values.
 * You own a domain name, or a dynamic DNS name, here `domoticz.example.com`.
-* You can forward ports `80` and `443` of your Internet box to the Caddy machine, and nothing else.
+* You can forward port `443` of your Internet box to the Caddy machine, and nothing else.
 
 ## 1- Restrict the WebUI to the local machine
 
@@ -69,8 +69,23 @@ This page uses the `basic_auth` directive, which needs Caddy 2.8 or later. With 
 ## 3- DNS and Internet box
 
 * Create an `A` (or `CNAME`) record `domoticz.example.com` pointing to your public IP address, or use your dynamic DNS name.
-* On your Internet box, forward ports `80` and `443` to the Caddy machine. Caddy uses port `80` to get the Let's Encrypt certificate, and serves everything on `443`.
-* Do **not** forward `8080` or `9440`.
+* On your Internet box, forward port `443` to the Caddy machine. Caddy serves everything on it, and also gets and renews the Let's Encrypt certificate through it.
+* Do **not** forward `80`, `8080` or `9440`.
+
+### Why port 80 can stay closed
+
+Let's Encrypt must check that you control `domoticz.example.com` before it issues the certificate, and again at every renewal. By default Caddy offers it two ways ("challenges"):
+
+* **HTTP-01**, which needs port `80` reachable from the Internet;
+* **TLS-ALPN-01**, which needs port `443` reachable from the Internet.
+
+Port `443` is open anyway, so the Caddyfile of step 5 turns HTTP-01 off (`disable_http_challenge`), and Caddy uses TLS-ALPN-01 only. Port `80` stays closed on your Internet box all the time, renewals included: there is nothing to open and close around a renewal, as you would with `certbot` hooks.
+
+TLS-ALPN-01 needs the connections on port `443` to reach Caddy directly. If something else in front of Caddy ends the TLS connection (another reverse proxy, a service of the Internet box), the challenge fails. Then either forward port `80` too and remove the `tls { … }` block from the Caddyfile, or use the DNS challenge.
+
+The **DNS challenge** needs no open port at all: Caddy proves that you control the name by writing a record at your DNS provider, through the provider's API. It needs a Caddy built with the module of your DNS provider (see the [`caddy-dns` modules](https://github.com/caddy-dns) and the [Caddy download page](https://caddyserver.com/download)) and an API token from that provider. Follow the [DNS challenge documentation](https://caddyserver.com/docs/automatic-https#dns-challenge) and [How to use DNS provider modules](https://caddy.community/t/how-to-use-dns-provider-modules-in-caddy-2/8148). It also lets Caddy get the certificate when port `443` is filtered (by country, for example).
+
+With port `80` closed, `http://domoticz.example.com` no longer redirects to HTTPS from the Internet: type `https://`.
 
 ## 4- Choose the password
 
@@ -98,6 +113,13 @@ Edit `/etc/caddy/Caddyfile` (replace its content, or add this block if Caddy alr
 domoticz.example.com {
 	encode gzip
 
+	# Get and renew the certificate over port 443 only (TLS-ALPN-01): port 80 stays closed
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
 	# One login for everything served under this name: Domoticz and the plugin WebUI
 	basic_auth {
 		zigbee <hash from step 4>
@@ -111,7 +133,12 @@ domoticz.example.com {
 
 	# Everything else is Domoticz
 	handle {
-		reverse_proxy 127.0.0.1:8080
+		reverse_proxy 127.0.0.1:8080 {
+			# Domoticz reads these headers to find the client address:
+			# never let a client send them (see "Domoticz keeps its own login")
+			header_up -Forwarded*
+			header_up -X-Real-IP
+		}
 	}
 
 	log {
@@ -140,7 +167,23 @@ Always validate the main `/etc/caddy/Caddyfile`: it also checks the files it imp
 
 ### Domoticz keeps its own login
 
-Requests reach Domoticz from Caddy, so from `127.0.0.1`. Check that Domoticz still asks for its own user name and password when you open it through Caddy. If it does not, look in the Domoticz settings for the list of networks that may connect without a user name and password (*Local Networks*, or *Trusted Networks* depending on the version): an entry covering `127.0.0.1` lets every request coming through Caddy in without a Domoticz login.
+Requests reach Domoticz from Caddy, so from `127.0.0.1`. Domoticz does not ask for a user name and password from the addresses listed in *Setup* > *Settings* > *Security* > *Trusted Networks* (*Local Networks* in older versions). Many setups list `127.0.0.1` there, so that scripts on the Domoticz machine can call the JSON API without storing a password.
+
+Since version 2023.1, Domoticz handles reverse proxies. When a request comes from a trusted address **and** carries a proxy header, Domoticz checks the client address written in that header instead of the address of the connection. It reads `Forwarded`, then `X-Forwarded-For`, then `X-Real-IP`, and uses the first address of the first one present. So you can keep `127.0.0.1` in *Trusted Networks*:
+
+* a script on the Domoticz machine connects to `127.0.0.1:8080` without a proxy header: it is trusted and needs no login;
+* a request through Caddy comes from `127.0.0.1` with `X-Forwarded-For: <client Internet address>`: Domoticz checks the Internet address, which is not trusted, and asks for its login.
+
+This only holds as long as the client cannot write that header itself:
+
+* Caddy sets `X-Forwarded-For` itself and ignores the value sent by the client. Do not configure Caddy's [`trusted_proxies`](https://caddyserver.com/docs/caddyfile/options#trusted-proxies) unless another proxy stands in front of Caddy: with it, Caddy keeps the addresses the client sent, and Domoticz uses the first one.
+* Caddy handles only the `X-Forwarded-*` headers. It passes `Forwarded` and `X-Real-IP` to Domoticz as the client sent them, and Domoticz reads `Forwarded` **first**. Without the two `header_up` lines of step 5, anyone sending `Forwarded: for=127.0.0.1` is taken for the Domoticz machine and gets in without a Domoticz login. Domoticz takes every header whose name starts with `Forwarded`, hence the `*`.
+
+Step 6 checks both.
+
+> Domoticz older than 2023.1 ignores these headers: every request through Caddy is `127.0.0.1` to it. There, an entry covering `127.0.0.1` lets every request coming through Caddy in without a Domoticz login. Upgrade Domoticz, or remove `127.0.0.1` from the list.
+
+**Another way, which does not depend on headers:** make Caddy connect to Domoticz from an address that is **not** in *Trusted Networks*, for example `reverse_proxy 192.168.1.10:8080` (the LAN address of the Domoticz machine instead of `127.0.0.1`), or Caddy in a Docker container. Domoticz then never trusts Caddy, whatever the headers say, and every request through Caddy needs a Domoticz login. List exact addresses in *Trusted Networks* in that case: `192.168.1.*` also covers the address of the Domoticz machine itself. Keep the two `header_up` lines anyway.
 
 ### Domoticz mobile apps
 
@@ -177,6 +220,27 @@ Run these from any computer that can reach `domoticz.example.com`. Use the user 
 
   prints `401` with the Caddyfile of step 5. With the mobile-app variant (login on the WebUI only), it prints `200`, and the page is the Domoticz login.
 
+* Domoticz does not trust a proxy header sent by the client. Each of these commands asks for the Caddy password, then must print `401` (with the mobile-app variant, remove `-u zigbee`):
+
+  ```shell
+  curl -s -o /dev/null -w '%{http_code}\n' -u zigbee -H 'Forwarded: for=127.0.0.1' 'https://domoticz.example.com/json.htm?type=command&param=getdevices'
+  curl -s -o /dev/null -w '%{http_code}\n' -u zigbee -H 'Forwarded-For: for=127.0.0.1' 'https://domoticz.example.com/json.htm?type=command&param=getdevices'
+  curl -s -o /dev/null -w '%{http_code}\n' -u zigbee -H 'X-Forwarded-For: 127.0.0.1' 'https://domoticz.example.com/json.htm?type=command&param=getdevices'
+  curl -s -o /dev/null -w '%{http_code}\n' -u zigbee -H 'X-Real-IP: 127.0.0.1' 'https://domoticz.example.com/json.htm?type=command&param=getdevices'
+  ```
+
+  `200` means Domoticz let the request in without its own login: check the `header_up` lines and `trusted_proxies` (step 5). Caddy passes your user name and password on to Domoticz, so these also print `200` if the Caddy user and password are also a Domoticz user and password: use a different pair.
+
+* Port `80` is closed:
+
+  ```shell
+  curl -s -o /dev/null -w '%{http_code}\n' --connect-timeout 5 http://domoticz.example.com/
+  ```
+
+  must print `000` (no connection) when run from outside your home network.
+
+* Caddy got the certificate over port `443`: `journalctl -u caddy | grep -i -e tls-alpn-01 -e "certificate obtained"` shows the TLS-ALPN-01 challenge and the certificate obtained. Caddy renews it the same way, well before it expires.
+
 Then, from a device that is **not** on your home network (a phone on mobile data, for example):
 
 * `https://domoticz.example.com/z4d/` asks for the user name and password, then opens the WebUI;
@@ -204,4 +268,10 @@ Opened through Caddy, Domoticz and the WebUI share the same address, so `/z4d/` 
 * [Caddy documentation](https://caddyserver.com/docs/)
 * [Caddy `basic_auth` directive](https://caddyserver.com/docs/caddyfile/directives/basic_auth)
 * [Caddy request matchers](https://caddyserver.com/docs/caddyfile/matchers) (exact and prefix paths)
+* [Caddy Automatic HTTPS: ACME challenges](https://caddyserver.com/docs/automatic-https#acme-challenges) (HTTP-01 on port 80, TLS-ALPN-01 on port 443, DNS)
+* [Caddy `tls` directive](https://caddyserver.com/docs/caddyfile/directives/tls) (`issuer acme`, `disable_http_challenge`, `dns`)
+* [Caddy DNS challenge](https://caddyserver.com/docs/automatic-https#dns-challenge), [DNS provider modules](https://github.com/caddy-dns), [How to use DNS provider modules](https://caddy.community/t/how-to-use-dns-provider-modules-in-caddy-2/8148)
+* [Caddy `reverse_proxy` headers](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#headers) (`X-Forwarded-*`, `header_up`)
+* [Caddy `trusted_proxies` global option](https://caddyserver.com/docs/caddyfile/options#trusted-proxies)
+* [Domoticz security setup](https://github.com/domoticz/domoticz/blob/development/SECURITY_SETUP.md) (*Trusted Networks*)
 * [Plugin configuration](Plugin_Configuration.md) (*Plugin WebUI port*)
