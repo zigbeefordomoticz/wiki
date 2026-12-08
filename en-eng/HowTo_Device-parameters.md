@@ -284,11 +284,12 @@ Then click *Save parameters*: they are sent to the device at its next heartbeat.
 | --------- | -------------------------- | ------------------ |
 | SonOffTRVChildLock | Child lock: 0 disabled, 1 enabled | Sonoff TRV |
 | SonOffTRVWindowDectection | Window detection: 0 disabled, 1 enabled (engine key spelled "Dectection") | Sonoff TRV |
-| SONOFF_TEMP_MAX | Maximum temperature threshold | Sonoff SNZB-02LD |
-| SONOFF_TEMP_MIN | Minimum temperature threshold | Sonoff SNZB-02LD |
-| SONOFF_HUMI_MAX | Maximum humidity threshold (%) | Sonoff SNZB-02LD |
-| SONOFF_HUMI_MIN | Minimum humidity threshold (%) | Sonoff SNZB-02LD |
-| SONOFF_TEMP_CALIBRATION | Temperature calibration offset (1/100 °C, range -50..50) | Sonoff SNZB-02LD |
+| SONOFF_TEMP_MAX | Comfort range shown on the screen: upper temperature, in hundredths of °C (`2700` = 27 °C). Negative values are not supported | Sonoff SNZB-02D, SNZB-02DR2, SNZB-02UL |
+| SONOFF_TEMP_MIN | Comfort range: lower temperature, in hundredths of °C (`1900` = 19 °C). Negative values are not supported | Sonoff SNZB-02D, SNZB-02DR2, SNZB-02UL |
+| SONOFF_HUMI_MAX | Comfort range: upper humidity, in hundredths of % (`6000` = 60 %). Before 9.1.011 it was written to the lower limit, and `SONOFF_HUMI_MIN` to the upper one | Sonoff SNZB-02D, SNZB-02DR2, SNZB-02UL |
+| SONOFF_HUMI_MIN | Comfort range: lower humidity, in hundredths of % (`4000` = 40 %) | Sonoff SNZB-02D, SNZB-02DR2, SNZB-02UL |
+| SONOFF_TEMP_CALIBRATION | Temperature offset written into the sensor, in °C: -50 to 50 in 0.1 steps (`-1.5`). Before 9.1.011, whole degrees from 0 to 50 only | Sonoff SNZB-02B, SNZB-02P, SNZB-02D, SNZB-02DR2, SNZB-02LD, SNZB-02WD |
+| SONOFF_HUMI_CALIBRATION | Humidity offset written into the sensor, in %RH: -50 to 50 in 0.1 steps (`2.5`). Since 9.1.011 | Sonoff SNZB-02B, SNZB-02P, SNZB-02D, SNZB-02DR2, SNZB-02WD |
 | SONOFF_TEMP_UNIT | Temperature unit: 0 Celsius, 1 Fahrenheit | Sonoff SNZB-02LD |
 | SONOFF_REALTIME_IRRIGATION_DURATION | Real-time irrigation duration (seconds, uint32) | Sonoff SWV smart valve |
 | SONOFF_REALTIME_IRRIGATION_VOLUME | Real-time irrigation volume (litres, uint32) | Sonoff SWV smart valve |
@@ -296,6 +297,11 @@ Then click *Save parameters*: they are sent to the device at its next heartbeat.
 | SONOFF_SWV_WATER_CLOSE_VALVE_TIMEOUT | Auto-close timeout on water shortage (minutes, uint16) | Sonoff SWV smart valve |
 | SONOFF_CHILD_LOCK | Child lock of the device buttons: 0 off, 1 on | Sonoff SWV-ZFE / SWV-ZFU water valves |
 | SONOFF_ZBMICRO_RADIO_POWER_TURBO_MODE | Radio power mode: "Normal" (0x09) or "Turbo" (0x14) | Sonoff ZBMicro |
+
+The calibration and comfort parameters are written into the sensor, which then reports the corrected values and shows them on its screen. `humi_calibration` (see [Sensor calibration / compensation](#sensor-calibration--compensation)) is different: the plugin adds it to the value shown in Domoticz, and the sensor knows nothing of it.
+
+- The certified configuration of the SNZB-02B lists both calibration parameters, and the one of the SNZB-02LD lists `SONOFF_TEMP_CALIBRATION`. On the other models, add them with *Add a parameter*.
+- These sensors sleep. Press the sensor's button just before *Validate*, so that it is awake when the plugin writes the values.
 
 ## Sonoff water valve SWV-ZFE / SWV-ZFU
 
