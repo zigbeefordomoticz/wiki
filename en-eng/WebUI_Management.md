@@ -104,7 +104,7 @@ Click anywhere else on a row (or press `Enter` on a selected row) to open the de
 
 The buttons at the bottom:
 
-* **Remove device**: removes the device from the plugin, after confirmation. It is only available for a device whose pairing failed, that is not in Domoticz, or that has no widget. To remove a working device, see [Remove a device](HowTo_Remove-device.md).
+* **Remove device**: removes the device from the plugin, after confirmation, and (plugin 9.1.011 and later) asks it to leave the network. It is only available for a device whose pairing failed, that is not in Domoticz, or that has no widget; the plugin refuses a device that still has widgets in Domoticz. To remove a working device, see [Remove a device](HowTo_Remove-device.md).
 * **Copy device info**: copies the discovery data of the device (what the plugin learned during pairing) to the clipboard, ready to paste into a request for support or for the optimization of the device (see [Dealing with a non-optimized device](Problem_Dealing-with-none-optimized-device.md)).
 * **Parameters**: opens the [parameter panel](#parameters).
 * **Close**.
