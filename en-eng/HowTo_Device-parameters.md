@@ -139,6 +139,8 @@ Then click *Save parameters*: they are sent to the device at its next heartbeat.
 | ph7Compensation | pH calibration offset (around the pH 7 reference) added to the reading | Tuya TS0601 pH meters |
 | orpCompensation | ORP (oxidation-reduction potential) offset added to the reading (mV) | Tuya TS0601 pool sensors |
 | ecCompensation | Electrical-conductivity offset added to the reading | Tuya TS0601 pool sensors |
+| eraticTempRange | Range of accepted temperatures, `[min, max]` in °C, bounds included (default `[-50, 100]`). A temperature outside it is dropped. From plugin 9.1.011. See [Aberrant Temp in the log](Troubleshooting_Aberrant-values.md) | Devices with a temperature widget |
+| disableTrackingEraticValue | 1: temperatures outside the accepted range are dropped without logging "Aberrant Temp". See [Aberrant Temp in the log](Troubleshooting_Aberrant-values.md) | Devices with a temperature widget |
 
 ## Alarms / Tuya Siren (TS0601)
 

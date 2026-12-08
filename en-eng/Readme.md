@@ -111,6 +111,7 @@ A device doesn't pair, doesn't report, or the plugin shows errors: start here.
 
 * [Troubleshooting pairing or connection](Troubleshooting_Pairing.md)
 * [A device shows a low LQI: a worked case](Troubleshooting_Low-LQI.md) — find the weak link: the device, its parent router, or the coordinator
+* ["Aberrant Temp" in the log](Troubleshooting_Aberrant-values.md) — a sensor sends temperatures out of range: what the plugin does, and the device parameters that change it
 * [Dealing with a non-optimized device](Problem_Dealing-with-none-optimized-device.md)
 * [Deal with plugin errors](HowTo_Dealing-plugin-errors.md)
 * [Debug mode](Problem_Debuging-mode.md)
