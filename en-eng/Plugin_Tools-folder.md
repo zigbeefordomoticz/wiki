@@ -59,6 +59,12 @@ You can run `plugin-auto-upgrade-v1.sh` or `plugin-auto-upgrade-v2.sh` directly,
 
 Both scripts call `Tools/check_python_and_branch.py`, which is not part of `stable9`: the message saying it can't be found can be ignored.
 
+Since plugin 9.1.011:
+
+* in a plugin folder that is not a git checkout (no `.git`: installed from a release archive, by PyPluginStore or from a downloaded zip), the `git` steps are skipped and only the Python modules are upgraded;
+* the pull is `git pull --prune`: the remote branches deleted on GitHub are removed from your copy (your local branches and tags are kept), so a deleted branch no longer blocks the pull of a new one with a similar name;
+* when `git pull` fails, the Python modules are still upgraded, and the output ends with `ERROR: the plugin code was NOT updated, 'git pull' failed:` and the last lines of the git message. The exit code stays 0, so that `customstart.sh` does not run the whole upgrade again; with the environment variable `Z4D_UPGRADE_FAIL_ON_GIT_PULL=1` it is 10. The WebUI sets that variable, so it shows the update as failed. You don't need to set it yourself.
+
 If the upgrade fails, follow [Plugin update](Plugin_Update.md) to update by hand.
 
 ### cleaning-repository.sh
