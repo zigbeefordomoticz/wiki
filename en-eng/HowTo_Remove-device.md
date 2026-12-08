@@ -18,7 +18,7 @@ When you delete **the last** Domoticz widget of a device, the plugin:
 
 * removes the device from its groups;
 * sends the device a *Leave* request, asking it to leave the network;
-* asks the coordinator to remove the device;
+* asks the coordinator to remove the device. A router's children are not asked to leave with it: they stay in the network and find another parent (plugin 9.1.011 and later; before, the request also asked them to leave). On a deCONZ coordinator (ConBee, RaspBee), this step did nothing before plugin 9.1.011;
 * marks the device as removed. It is dropped from the plugin database at the next plugin restart.
 
 The Domoticz log shows `Device <name> with IEEE: <ieee> fully removed from the system.` and `Request device <name> -> <ieee> to be removed from coordinator`.
@@ -49,4 +49,14 @@ If the device is not reset, it stays in the network and keeps sending its data t
 
 ## A device the plugin still lists
 
-If the device still appears in *Management > Devices* (for example a device whose widgets were deleted while the plugin was stopped, or whose pairing never completed), click its row to open the device details, click *Remove device* and confirm. *Remove device* is only available for a device whose pairing failed, that is not in Domoticz, or that has no widget. See [WebUI Management](WebUI_Management.md#device-details). Before plugin 9.1.009, click the trash icon in the *Del.* column instead.
+If the device still appears in *Management > Devices* (for example a device whose widgets were deleted while the plugin was stopped, or whose pairing never completed), click its row to open the device details, click *Remove device* and confirm. See [WebUI Management](WebUI_Management.md#device-details). Before plugin 9.1.009, click the trash icon in the *Del.* column instead.
+
+*Remove device* is only available for a device whose pairing failed, that is not in Domoticz, or that has no widget. The plugin refuses to remove a device that still has widgets in Domoticz, and says so: delete its last widget instead (see [above](#what-the-plugin-does-when-you-delete-the-widgets)). The coordinator cannot be removed.
+
+With plugin 9.1.011 and later, *Remove device* also asks the device to leave the network and the coordinator to forget it, as deleting the last widget does. The log shows:
+
+`Device <nwkid>/<ieee> removed from the WebUI, asking it to leave the network`
+
+The request is best effort: a router normally receives it, but a sleeping end device usually misses it and must be reset by hand, as in [Remove an end device](#remove-an-end-device-battery), with the network closed for pairing.
+
+Before plugin 9.1.011, *Remove device* only removed the device from the plugin: the device stayed in the network, and could come back in the plugin as soon as it sent data or rejoined.
