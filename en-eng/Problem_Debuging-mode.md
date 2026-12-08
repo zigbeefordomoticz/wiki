@@ -67,6 +67,7 @@ Each module enables the debug messages of one part of the plugin. The ones you w
 | `Database` | Plugin database and device configuration files |
 | `Groups` | Group management |
 | `OTA` | Over-the-air firmware updates |
+| `KeepAlive` | Keep-Alive cluster (0x0025): the reads a device makes to check that the coordinator is there, the plugin's answers, and the values a device reports on this cluster (plugin 9.1.011 and later; listed under *Other* in **Tools > Debug**). For a device that keeps leaving and rejoining the network |
 | `Plugin` | The plugin program itself |
 | `WebServer` | The WebUI and REST API |
 

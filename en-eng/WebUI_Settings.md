@@ -4,15 +4,16 @@ The __Settings__ menu of the WebUI lets you view and change the plugin settings.
 
 ## How the page works
 
-> **Plugin 9.1.010 and later.** This section describes the Settings page available since plugin 9.1.010. In 9.1.009, a list on the left shows one theme at a time, an **Advanced settings** switch shows every setting, and **Changes to save** sits on the right; the rest works as below. In older versions, all the sections are shown one below the other, the changes are saved with **Validate**, and **Settings (default)** puts every setting back to its default.
+> **Plugin 9.1.010 and later.** This section describes the Settings page of plugin 9.1.011. In 9.1.010, the themes are buttons under the search box and **Changed from default** / **Needs a restart** are filter buttons beside it, with no key figures above. In 9.1.009, a list on the left shows one theme at a time, an **Advanced settings** switch shows every setting, and **Changes to save** sits on the right; the rest works as below. In older versions, all the sections are shown one below the other, the changes are saved with **Validate**, and **Settings (default)** puts every setting back to its default.
 
 ![Settings](Images/EN_WebUI-Settings.png)
 *This picture may have changed since this documentation was written.*
 
-* The settings are grouped by theme, the sections below. The buttons under the search box show one theme at a time; a number on a theme tells how many of its settings you changed and haven't saved yet.
+* Four key figures sit at the top. **Settings** gives how many settings are shown, in how many themes; clicking it clears the search and the filters. **Changed from default** and **Needs a restart** give how many settings differ from their default and how many need a restart when changed; clicking one shows only those settings, clicking it again turns the filter off. **Pending restart** says *Needed* when a saved change waits for a plugin restart, *None* otherwise, and opens **Admin > Plugin**.
+* The settings are grouped by theme, the sections below, one tab per theme; a number on a tab tells how many of its settings you changed and haven't saved yet.
 * Inside a theme, the settings are split into cards by subject (for example *Internet and privacy*, *Domoticz*, *Features* and *Device ping* in *Available services*). When a theme has four cards or more, **In this section:** links to each card.
 * **Essentials** / **All settings** chooses what is shown. *Essentials* shows the main settings, and folds the advanced ones (the *Advanced parameters* tables below) at the bottom of each card: **Show advanced settings (N)** opens them for that card. A card with only advanced settings shows *Advanced settings: N* and a **Show** link. *All settings* shows every setting. A setting you changed always stays shown. Your browser remembers the choice.
-* **Search all settings** finds settings by name or by their text, in every theme. Two filters work the same way: **Changed from default** (with the number of settings that differ from their default) and **Needs a restart**. While a search or a filter is on, the page lists the matches of every theme, under *Settings matching “…”: N* (search) or *Settings shown: N* (filters only); **Clear search and filters** goes back to the theme.
+* **Search all settings** finds settings by name or by their text, in every theme. The **Changed from default** and **Needs a restart** filters of the key figures work the same way, and combine with the search. While a search or a filter is on, the page lists the matches of every theme, under *Settings matching “…”: N* (search) or *Settings shown: N* (filters only); **Clear search and filters** goes back to the theme.
 * Each setting shows its text and tags: *Advanced* (in *All settings*), *Applied once, at the next start* (one-time resets), and what a change requires: *Restart* (plugin restart), *Coordinator reset* or *Erase PDM*. Its name in the plugin, the one used in the tables below, shows in search results and when you hover its text. A number shows its allowed range and unit.
 * Some settings only appear when the setting they depend on is enabled, or when you changed them. With **Enable Groups** off, the *Group management settings* and *Command transitions for Lights in Groups* themes are not shown at all.
 * Settings that can stop the plugin from starting, or make you pair every device again, are kept apart in a red **Handle with care** card at the end of their theme, folded: **Show** opens it. It also opens by itself when one of its settings has an unsaved change, and in search and filter results. Saving a change to one of them asks for a confirmation (**Save anyway**).
@@ -54,7 +55,7 @@ Enable the services you want to be active
 | Setting | Shown in the WebUI as | Default | Unit / values | Restart | Notes |
 | :------ | :-------------------- | :------ | :------------ | :------ | :---- |
 | `CheckSSLCertificateValidity` | Check the validity of SSL certificates | off |  | plugin restart |  |
-| `pingDevices` | Ping main-powered devices regularly to vérify their health | on |  | plugin restart | How often: `pingDevicesFeq`. |
+| `pingDevices` | Ping main-powered devices regularly to verify their health | on |  | plugin restart | How often: `pingDevicesFeq`. |
 | `pingDevicesFeq` | Frequency of regular ping main-powered devices | `3600` | s (300–86400) |  |  |
 
 ## Group management settings
