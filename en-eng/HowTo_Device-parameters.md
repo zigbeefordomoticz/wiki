@@ -345,6 +345,29 @@ For example, a plan 0 starting at 6:30 every Monday, Wednesday and Friday, with 
 
 Keep `fail_safe` at least as long as the irrigation, or the valve closes before the end.
 
+## Sonoff BASIC-ZB1GSP (overload protection)
+
+Since plugin 9.1.011. The switch cuts its relay when the current, the voltage or the power goes above a limit. Each limit has its own on/off parameter.
+
+| Parameter | Description | Values |
+| --------- | ----------- | ------ |
+| SONOFF_OVERLOAD_CURRENT_ENABLE | Current protection: 0 off, 1 on | 0 or 1 |
+| SONOFF_OVERLOAD_CURRENT_MAX | Current limit, in A (`16`, `10.5`) | 0.1 to 32 |
+| SONOFF_OVERLOAD_VOLTAGE_ENABLE | Voltage protection: 0 off, 1 on | 0 or 1 |
+| SONOFF_OVERLOAD_VOLTAGE_MAX | Voltage limit, in V | 85 to 277 |
+| SONOFF_OVERLOAD_POWER_ENABLE | Power protection: 0 off, 1 on | 0 or 1 |
+| SONOFF_OVERLOAD_POWER_MAX | Power limit, in W | 10 to 7680 |
+
+For example, to cut above 16 A:
+
+```text
+"SONOFF_OVERLOAD_CURRENT_ENABLE": 1, "SONOFF_OVERLOAD_CURRENT_MAX": 16
+```
+
+- The certified configuration does not set these parameters: add them with *Add a parameter*.
+- A value out of range, or one that is not a number, is not sent to the switch. The plugin logs an Error with code `SONOFF-OVERLOAD-01`.
+- To check the protection, plug in a known load, set a current limit just below its current, and turn the switch on: the relay should cut. Then set the limit you want.
+
 ## Sunricher
 
 | Parameter | Description / valid values | Applicable devices |
