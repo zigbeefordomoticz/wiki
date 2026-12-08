@@ -27,6 +27,11 @@ The plugin can be updated from its own administration page. This is the recommen
 
 If the update fails, read the output in the box, then update manually.
 
+With plugin 9.1.011 and later:
+
+* An update whose `git pull` fails is shown as failed (*Failed. Read the output below, and upgrade by hand if needed.*). The output ends with `ERROR: the plugin code was NOT updated, 'git pull' failed:` and the last lines of the git message. The Python modules are still upgraded, for the version already installed. The most frequent cause is a plugin file changed by hand: see [In case of error](#in-case-of-error). Before 9.1.011, such an update was shown as a success, and the plugin kept its previous version.
+* A plugin folder that is not a git checkout (no `.git` folder: installed from a release archive, for example by PyPluginStore or from a downloaded zip) has no `git pull`: the update only upgrades the Python modules. Update the plugin code the way you installed it (with PyPluginStore, from PyPluginStore).
+
 ### Manually
 
 1. Go to the plugin folder (usually `/home/pi/domoticz/plugins/Domoticz-Zigbee`) and get the latest version:
@@ -65,6 +70,12 @@ If you have edited some of the files controlled by the plugin, `git pull` refuse
 ```bash
 git reset --hard
 git pull --force
+```
+
+If `git pull` fails with `cannot lock ref 'refs/remotes/origin/…'` and `exists; cannot create`, a branch deleted on GitHub is still known to your copy and blocks a new branch of a similar name. Remove the branches deleted on GitHub, then pull (the WebUI update does this since plugin 9.1.011):
+
+```bash
+git pull --prune
 ```
 
 ## Know your branch

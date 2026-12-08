@@ -229,6 +229,8 @@ Please refer to [Dealing with not-optimized devices](Problem_Dealing-with-none-o
 
 The WebUI shows `Plugin Upgrade process completed without errors.`, but after the restart the plugin still shows the old version. Look at the output of the update for one of these cases:
 
+* __The `git pull` failed, on plugin 9.1.010 or older.__ Before 9.1.011, the update was reported as a success when the Python modules were installed, even if `git pull` had failed, most often because plugin files were changed by hand. The output shows the git error. See [In case of error](Plugin_Update.md#in-case-of-error). From 9.1.011 on, the WebUI shows such an update as failed.
+* __The plugin was installed from a release archive__ (PyPluginStore, or a downloaded zip: no `.git` folder in the plugin folder). The output says `skipping git pull`: the update only upgrades the Python modules. Update the plugin code the way you installed it.
 * __You are on 9.1.004 or 9.1.005.__ These versions updated the Python modules before the plugin code, so the update fails. Update the code by hand once, from the plugin folder, then run the update from the WebUI again to install the Python modules:
 
   ```bash
