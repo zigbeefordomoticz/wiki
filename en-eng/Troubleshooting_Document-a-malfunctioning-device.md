@@ -111,6 +111,10 @@ A battery device only gets the command when it wakes up: wake it up first.
 
 Open *Tools > Errors* and type the short id or the name of the device in the search (see [Errors](WebUI_Tools.md#errors)). For each error about the device, click it, then **Copy as GitHub issue text**, and paste it in the report. It holds the message, the device, the plugin version and the context the plugin recorded.
 
+![Tools > Errors, an error opened](Images/EN_WebUI-Tools-Errors.png)
+
+*A pairing error opened: the device, the plugin at that time, the context, and* Copy as GitHub issue text *at the bottom.*
+
 No error is also a finding: write it in the report.
 
 ## 3. Collect the logs
@@ -130,7 +134,13 @@ The WebUI shows the state of the device. The log shows what happened. To get use
 
 If the device sends nothing at all, a log with `Input` switched on and **no line** for the device during the test is a result: say so.
 
-Also look at the **Domoticz side**: the log of the widget (the *Log* button of the widget in Domoticz) shows when its value changed and to what. A gap in the graph, or a value that jumps, is worth a screenshot, with the time range visible.
+Also look at the **Domoticz side**: the log of the widget (the *Log* button of the widget in Domoticz) shows when its value changed and to what.
+
+![Domoticz widget log](Images/EN_Domoticz-Widget-Log-Gap.png)
+
+*A temperature and humidity sensor over 7 days. From the evening of Dec 5 to the afternoon of Dec 6, the humidity stays flat while the temperature keeps moving. On the night of Dec 8, both end with a straight line.*
+
+The graph joins each value to the next one with a line. A value that stays perfectly flat, or a long straight line, often means that no new value reached Domoticz during that time. Compare the times with the plugin log. A gap, a flat line or a value that jumps is worth a screenshot, with the widget name and the time range visible.
 
 ## 4. What to collect for each symptom
 
