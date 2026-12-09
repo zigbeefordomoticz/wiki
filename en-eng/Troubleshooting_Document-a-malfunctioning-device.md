@@ -6,7 +6,7 @@ A device is paired, it has its widgets in Domoticz, but it doesn't behave: a wid
 * A device that **doesn't pair**: see [Troubleshooting pairing or connection](Troubleshooting_Pairing.md).
 * A device that works but is **not optimized**: see [Dealing with a non-optimized device](Problem_Dealing-with-none-optimized-device.md).
 
-> **Plugin 9.1.009 and later.** This page describes the WebUI available since plugin 9.1.009. Some items need a later version: this is said where it applies. For the older equivalents, see [Getting help and reporting a problem](Troubleshooting_Reporting-a-problem.md#5-what-to-put-in-the-issue).
+> **Plugin 9.1.009 and later.** This page describes the WebUI available since plugin 9.1.009. Some items need a later version: this is said where it applies. From plugin 9.1.011, *Command* and *Binding / Reporting* are in the *Admin* page; before, they are tabs of the *Tools* page. For the older equivalents, see [Getting help and reporting a problem](Troubleshooting_Reporting-a-problem.md#5-what-to-put-in-the-issue).
 
 ## Contents:
 
@@ -57,8 +57,11 @@ A screenshot of the row is a quick way to give all this at once.
 
 Click the row (anywhere but the name and the *Parameters* button) to open the [device details](WebUI_Management.md#device-details):
 
-![Device details](Images/EN_WebUI-Management-Device-Details.png)
+![Device details of a battery thermostat](Images/EN_WebUI-Management-Device-Details-Battery.png)
 
+*A battery thermostat: last seen a minute ago, battery level and when it was reported, LQI of the last messages, and its four widgets.*
+
+* **Health** and **Last seen**: when the plugin last heard from the device. For a battery device, the **Battery** line also gives when the level was last reported.
 * **Link quality (LQI) and signal strength (RSSI)**: the last 10 readings. A single low value is not a concern; a series of red bars is. Remember that they describe the **last hop** only (see [What the LQI and RSSI measure](WebUI_Management.md#what-the-lqi-and-rssi-measure)).
 * **Messages received since plugin start**: the *ZCL* counter shows whether the device sends anything at all. Note it, wait for the device to report (or make it report), and look again: a counter that doesn't move means that nothing reaches the plugin, and the problem is on the Zigbee side, not in Domoticz. A *ZDO* counter that keeps growing without a topology scan means that the device rejoins the network often (see [ZDO and ZCL messages](WebUI_Management.md#zdo-and-zcl-messages)).
 * **Domoticz widgets**: the widgets the plugin created for the device.
@@ -69,10 +72,17 @@ A screenshot of the details helps when the LQI chart or the counters look odd.
 
 ### Step 4 - Binding and reporting
 
-For a device that stops updating, or updates too rarely, open *Tools > Binding / Reporting* and choose the device (see [Binding / Reporting](WebUI_Tools.md#binding--reporting)):
+For a device that stops updating, or updates too rarely, open *Admin > Binding / Reporting* (*Tools > Binding / Reporting* before plugin 9.1.011) and choose the device (see [Binding / Reporting](WebUI_Tools.md#binding--reporting)):
+
+![Binding / Reporting after both reads](Images/EN_WebUI-Admin-Binding-Reporting-Read.png)
+
+*A thermostat after both reads: each cluster is bound to the coordinator, and under each attribute is what the device answered.*
+
 
 * **Read binding table**: the clusters the device reports should be bound to the *Coordinator*. A cluster with no binding to the coordinator sends nothing to the plugin.
 * **Read reporting** (plugin 9.1.011 and later, zigpy coordinators): shows how the device really reports. A value in bold differs from the one the plugin configured; *device: no reporting configured* means that the device doesn't report this attribute at all.
+
+The line under the device name gives the date of the last answer to each read. If the date doesn't change after you click, the device didn't answer.
 
 A battery device sleeps: press one of its buttons just before you click, so that it gets the request.
 
@@ -90,7 +100,7 @@ A screenshot of the node panel, or of the route, says more than a description. F
 
 ### Step 6 - Test without Domoticz
 
-For a device that doesn't react to commands, send the command from the WebUI: *Tools > Command*, choose the device, then *On* / *Off*, a level, or **Identify** (see [Command](WebUI_Tools.md#command)).
+For a device that doesn't react to commands, send the command from the WebUI: *Admin > Command* (*Tools > Command* before plugin 9.1.011), choose the device, then *On* / *Off*, a level, or **Identify** (see [Command](WebUI_Tools.md#command)).
 
 * The device reacts here but not from Domoticz: the problem is between Domoticz and the plugin (the widget, a script, a scene). Say so in the report.
 * The device doesn't react here either: the problem is on the Zigbee side (the device, its link, its configuration).
@@ -101,6 +111,10 @@ A battery device only gets the command when it wakes up: wake it up first.
 
 Open *Tools > Errors* and type the short id or the name of the device in the search (see [Errors](WebUI_Tools.md#errors)). For each error about the device, click it, then **Copy as GitHub issue text**, and paste it in the report. It holds the message, the device, the plugin version and the context the plugin recorded.
 
+![Tools > Errors, an error opened](Images/EN_WebUI-Tools-Errors.png)
+
+*A pairing error opened: the device, the plugin at that time, the context, and* Copy as GitHub issue text *at the bottom.*
+
 No error is also a finding: write it in the report.
 
 ## 3. Collect the logs
@@ -110,21 +124,31 @@ The WebUI shows the state of the device. The log shows what happened. To get use
 1. In *Tools > Debug*, under *Limit the log*, choose the device in **Only these devices**, so that the log only holds the debug messages of this device (see [Debug](WebUI_Tools.md#debug)).
 1. Switch on the modules that match the symptom (see the [table below](#4-what-to-collect-for-each-symptom)), or start from the *What are you looking into?* card *A device does not update*. Also switch on `logThreadName`: each line then shows the module and the short id of the device.
 1. Click **Save**. No restart is needed.
+
+   ![Tools > Debug limited to one device](Images/EN_WebUI-Tools-Debug-One-Device.png)
+
+   *The debug log limited to one device, before clicking Save.*
 1. **Reproduce the problem**, and note the time: press the button, change the temperature, send the command from Domoticz… For an intermittent problem, leave the debug on until it happens again.
 1. Download the log: *Tools > Data*, **Plugin log**, *Download* (only when the plugin writes its own log file, which is the default), or take the file `Domoticz-Zigbee/Logs/PluginZigbee_<hardware id>.log`. Keep the part around the time you noted, a few minutes before and after.
 1. Put the modules back: **Restore defaults** (*Turn all off* in plugin 9.1.009), then **Save**. Some modules are very verbose.
 
 If the device sends nothing at all, a log with `Input` switched on and **no line** for the device during the test is a result: say so.
 
-Also look at the **Domoticz side**: the log of the widget (the *Log* button of the widget in Domoticz) shows when its value changed and to what. A gap in the graph, or a value that jumps, is worth a screenshot, with the time range visible.
+Also look at the **Domoticz side**: the log of the widget (the *Log* button of the widget in Domoticz) shows when its value changed and to what.
+
+![Domoticz widget log](Images/EN_Domoticz-Widget-Log-Gap.png)
+
+*A temperature and humidity sensor over 7 days. From the evening of Dec 5 to the afternoon of Dec 6, the humidity stays flat while the temperature keeps moving. On the night of Dec 8, both end with a straight line.*
+
+The graph joins each value to the next one with a line. A value that stays perfectly flat, or a long straight line, often means that no new value reached Domoticz during that time. Compare the times with the plugin log. A gap, a flat line or a value that jumps is worth a screenshot, with the widget name and the time range visible.
 
 ## 4. What to collect for each symptom
 
 | Symptom | Look at in the WebUI | Debug modules |
 | ------- | -------------------- | ------------- |
-| A widget never updates, or stopped updating | Device details: *ZCL* counter, *Health*. Binding / Reporting: *Read binding table*, *Read reporting*. The widget log in Domoticz. | `Input`, `Cluster`, `Widget`, `WidgetUpdate` |
+| A widget never updates, or stopped updating | Device details: *ZCL* counter, *Health*, *Last seen*. Binding / Reporting: *Read binding table*, *Read reporting*. The widget log in Domoticz. | `Input`, `Cluster`, `Widget`, `WidgetUpdate` |
 | A value is wrong (scale, unit, sign, inverted state) | The widget log in Domoticz, and the value the device really shows (its display, its own app). *Copy device info*. | `Input`, `Cluster`, `WidgetUpdate`, plus the brand module (`Tuya`, `Tuya0601`, `Lumi`…) |
-| The device doesn't react to commands from Domoticz | *Tools > Command* (step 6). *Health*, *LQI*. | `Command`, `BasicOutput`, plus `Input` to see its answer |
+| The device doesn't react to commands from Domoticz | *Admin > Command* (step 6). *Health*, *LQI*. | `Command`, `BasicOutput`, plus `Input` to see its answer |
 | It reacts late, or only sometimes | LQI and RSSI charts of the device details. Its position in *Network > Mesh*. | `Command`, `BasicOutput`, `Input`. `LQIthreshold` to log the weak reports |
 | It drops off: *Not reachable*, *Timed out*, rejoins | *Health*, the *ZDO* counter, its parent in *Network > Mesh*, *Tools > Errors*. | `DeviceAnnoucement`, `Input`, `KeepAlive` (plugin 9.1.011 and later) |
 | It works, but its *Last Seen* in Domoticz stays old | Device details: *ZCL* counter. | `WidgetTouch` (plugin 9.1.010 and later) |
@@ -163,7 +187,7 @@ You can copy this outline into your forum post or GitHub issue, and fill it in:
 - ZCL / ZDO counters, and whether they move:
 - Binding table / reporting read (if relevant):
 - Parent and route in the mesh (if relevant):
-- Test from Tools > Command (if relevant):
+- Test from Admin > Command (if relevant):
 - Errors about this device:
 
 ### Attachments
