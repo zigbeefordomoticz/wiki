@@ -61,9 +61,9 @@ The plugin's own web interface, at `http://<Domoticz server>:9440/z4d/`: one pag
 * [Management](WebUI_Management.md) — devices and groups
 * [Network](WebUI_Network.md) — topology and interference level
   * [Mesh graph](WebUI_Network-Mesh.md) — the Zigbee mesh, its relationships, routes and parent/child tree
-* [Admin](WebUI_Admin.md) — pairing, group scan, coordinator, plugin upgrade, device firmware
+* [Admin](WebUI_Admin.md) — pairing, group scan, coordinator, plugin upgrade, device firmware, commands, binding and reporting
 * [Settings](WebUI_Settings.md) — every plugin setting
-* [Tools](WebUI_Tools.md) — commands, reporting, binding, debug, errors
+* [Tools](WebUI_Tools.md) — plugin data and support bundle, debug, errors
   * [Use the plugin tools](HowTo_Using-tools.md) — the data buttons and the REST API
 * [Manufacturer](WebUI_Manufacturer.md) — only shown when a CASA.iA, ZLinky, TICmeter or Chameleon device is paired
 * [About](WebUI_About.md)

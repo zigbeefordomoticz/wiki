@@ -32,9 +32,9 @@ More advice in [Build a Zigbee network](HowTo_Build-a-ZigBee-network.md).
 
 ## Pairing methods
 
-Pairing is done on the *Admin > Provisionning* tab of the WebUI (see [WebUI Admin](WebUI_Admin.md#pairing)). The steps below are for plugin 9.1.009 and later; the [older page](#before-plugin-91009) is described at the end of this section.
+Pairing is done on the *Admin > Provisioning* tab of the WebUI (see [WebUI Admin](WebUI_Admin.md#pairing)). The steps below are for plugin 9.1.009 and later; the [older page](#before-plugin-91009) is described at the end of this section.
 
-![Admin > Provisionning](Images/EN_WebUI-Admin-Provisioning.png)
+![Admin > Provisioning](Images/EN_WebUI-Admin-Provisioning.png)
 
 In the **Pair a new device** card, choose where the device may join:
 
@@ -79,7 +79,7 @@ After a device has joined, the network may be opened on all the routers. To pair
 ------------------------------------------------
 ### Before plugin 9.1.009
 
-The *Admin > Provisionning* page has one panel per method:
+The *Admin > Provisioning* page has one panel per method:
 
 * **Pairing a new device with the assistant**: click *Pairing*, reset the device, and the assistant shows what the plugin learned about it. Click *Exit* to close the assistant.
 * **Pairing a new device for a period of time**: *4 minutes* opens the network, *Stop* closes it. You follow the pairing in the Domoticz log.
@@ -91,14 +91,14 @@ When a device is paired, the plugin creates one widget per function of the devic
 
 You can delete the widgets you don't need in Domoticz. A deleted widget is not created again on its own. To get it back:
 
-* **Recreate the widgets**: on the *Admin > Provisionning* tab, in **A device already paired**, choose the device and click *Recreate widget* (before plugin 9.1.009: the **Recreate widget(s) of existing device** panel). Only the missing widgets are created: the ones you kept stay as they are, with their name and history (in the example above: 2 kept + 3 recreated = 5 widgets). Before plugin 9.1.011, a device with the same kind of widget on two endpoints (for example a sensor with an external temperature probe) could get a kept widget linked to the wrong endpoint, and a duplicate.
+* **Recreate the widgets**: on the *Admin > Provisioning* tab, in **A device already paired**, choose the device and click *Recreate widget* (before plugin 9.1.009: the **Recreate widget(s) of existing device** panel). Only the missing widgets are created: the ones you kept stay as they are, with their name and history (in the example above: 2 kept + 3 recreated = 5 widgets). Before plugin 9.1.011, a device with the same kind of widget on two endpoints (for example a sensor with an external temperature probe) could get a kept widget linked to the wrong endpoint, and a duplicate.
 * **Or remove and pair again**: delete all the remaining widgets of the device (this removes the device from the plugin, see [Remove a device](HowTo_Remove-device.md)), then pair it again. The 5 widgets are created again, but **the history of the old widgets is lost**.
 
 Don't delete **all** the widgets of a device unless you want to remove it: deleting the last widget removes the device from the network.
 
 ## Reset of a device
 
-If you factory-reset a device that is already paired, prepare the plugin first: on the *Admin > Provisionning* tab, in **A device already paired**, choose the device and click *Reset mode* (**Prepare a full reset**; before plugin 9.1.009: the **Preparing device for full reset** panel).
+If you factory-reset a device that is already paired, prepare the plugin first: on the *Admin > Provisioning* tab, in **A device already paired**, choose the device and click *Reset mode* (**Prepare a full reset**; before plugin 9.1.009: the **Preparing device for full reset** panel).
 
 The plugin forgets what it learned about the device (bindings, reporting configuration…). At its next pairing, the device goes through the full discovery and configuration again, as if it were paired for the first time. Its existing widgets are kept.
 

@@ -81,20 +81,20 @@ The commands below are those of plugin 9.1.007 (`stable9`).
 | `zdevice-raw` | GET, PUT | The full plugin database (`ListOfDevices`), or one device with `zdevice-raw/<NwkId>`. |
 | `ieee2nwk-raw` | GET | The IEEE → NwkId table. |
 | `device` | GET | The Domoticz widgets of the plugin, or one with `device/<IEEE>`. |
-| `dev-cap/<NwkId>` | GET | The actions a device supports (used by *Tools > Command*). |
-| `dev-command` | PUT | Send an action to a device: `{"Command": "On", "NwkId": "<NwkId>", "Value": "", "Color": ""}` (*Tools > Command*). |
+| `dev-cap/<NwkId>` | GET | The actions a device supports (used by *Admin > Command*). |
+| `dev-command` | PUT | Send an action to a device: `{"Command": "On", "NwkId": "<NwkId>", "Value": "", "Color": ""}` (*Admin > Command*). |
 | `device-param` | GET, PUT | The device parameters: `device-param/<NwkId>`; PUT `{"NWKID": "<NwkId>", "Param": {…}}`. See [Device parameters](../HowTo_Device-parameters.md). |
 | `device-settings-help` | GET | The list of the device parameters known to the plugin, with their description. |
 | `battery-state` | GET | Battery devices by level and by date of the last battery update. |
 | `non-optmize-device-configuration/<NwkId>` | GET | The discovery data of a device, as a draft configuration file (see [Dealing with a non-optimized device](../Problem_Dealing-with-none-optimized-device.md)). |
-| `raw-zigbee` | PUT | Send a raw Zigbee frame (*Tools > Command*, zigpy): `TargetAddr`, `TargetEp`, `SourceEp`, `ProfileId`, `ClusterId`, `Payload`, `GroupAddressFlag`, `AckMode`… |
+| `raw-zigbee` | PUT | Send a raw Zigbee frame (*Admin > Command*, zigpy): `TargetAddr`, `TargetEp`, `SourceEp`, `ProfileId`, `ClusterId`, `Payload`, `GroupAddressFlag`, `AckMode`… |
 | `raw-command` | PUT | ZiGate only: send a raw ZiGate command `{"Command": "<msg type>", "payload": "<hex>"}`. |
 
 ## Reporting
 
 | Command | Verbs | Description |
 | ------- | ----- | ----------- |
-| `cfgrpt-ondemand/<NwkId>` | GET | Send the reporting configuration to the device now (*Tools > Reporting*, *Trigger*). |
+| `cfgrpt-ondemand/<NwkId>` | GET | Send the reporting configuration to the device now (*Admin > Binding / Reporting*, *Send reporting again*). |
 | `cfgrpt-ondemand-config/<NwkId>` | GET, PUT, DELETE | Your reporting configuration of a device: read it, save it (PUT), or drop it to go back to the plugin defaults (DELETE). |
 
 ## Groups

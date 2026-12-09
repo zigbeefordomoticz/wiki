@@ -42,7 +42,7 @@ The pairing process is well documented on [Zigate.fr]( https://zigate.fr/2018/02
    You can check that the remote command the shutter. In case not, please consult the Profalux documentation
    
 * Pairing of Shutter
-   1. Switch Coordinator to pairing mode ( Permit to Join, or use the Provisionning function from Web Admin)
+   1. Switch Coordinator to pairing mode ( Permit to Join, or use the Provisioning function from Web Admin)
       ___Any Shutter part of the network will do an Up/Down___
       
    1. Press once on R (back side of remote)
