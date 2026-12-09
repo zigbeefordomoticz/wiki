@@ -167,7 +167,7 @@ Refer to [Update device firmware](HowTo_Update-device-firmware.md) for where to 
 
 The __Command__ tab (*Admin > Command*; *Tools > Command* in plugins 9.1.009 and 9.1.010) sends commands to a device directly from the WebUI, without going through Domoticz.
 
-![Command](Images/EN_WebUI-Tools-Command.png)
+![Admin > Command](Images/EN_WebUI-Admin-Command.png)
 *This picture may have changed since this documentation was written.*
 
 Choose the device in the list on the left (search by name, NwkId or model). The routers come first; end devices are marked *end device, may be asleep*, as a sleeping device only gets the command when it wakes up.
@@ -191,7 +191,7 @@ The plugin offers the commands that match the widgets of the device, one row per
 
 With a zigpy coordinator (ZNP, EZSP/Bellows, deCONZ, BLZ), **Raw Zigbee command to this device** sends a raw Zigbee frame to the device chosen on the left. It is meant for advanced users who know the Zigbee Cluster Library (ZCL): the plugin does not check or build anything, and sends the payload exactly as typed.
 
-![Command, raw Zigbee command (zigpy)](Images/EN_WebUI-Tools-Command-zigpy.png)
+![Admin > Command, raw Zigbee command (zigpy)](Images/EN_WebUI-Admin-Command-raw.png)
 *This picture may have changed since this documentation was written.*
 
 All values are hexadecimal, without `0x`.
@@ -257,7 +257,7 @@ Every command sent from the tab is listed with its time, the device, what was se
 
 The __Binding / Reporting__ tab (*Admin > Binding / Reporting*; *Tools > Binding / Reporting* in plugins 9.1.009 and 9.1.010) shows, for one device, what each of its clusters is bound to and, with a zigpy coordinator, how its attributes report.
 
-![Binding / Reporting](Images/EN_WebUI-Tools-Binding-Reporting.png)
+![Admin > Binding / Reporting](Images/EN_WebUI-Admin-Binding-Reporting.png)
 *This picture may have changed since this documentation was written.*
 
 Choose the device in the list on the left. The table has one row per endpoint and cluster that can be bound (plus any cluster that has a binding or a reporting configuration), with the endpoint under the cluster name.

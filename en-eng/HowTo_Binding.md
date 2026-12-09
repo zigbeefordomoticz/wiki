@@ -21,7 +21,7 @@ From plugin 9.1.009, bindings are made from the source device, on the *Admin > B
 
 1. Go to *Admin > Binding / Reporting* and choose the **source** device in the list on the left: the one that triggers the action (the switch, the remote, the sensor).
 
-   ![Binding / Reporting](Images/EN_WebUI-Tools-Binding-Reporting.png)
+   ![Admin > Binding / Reporting](Images/EN_WebUI-Admin-Binding-Reporting.png)
 
 1. The table lists the clusters of the device that can be bound, one row per endpoint and cluster, among:
 

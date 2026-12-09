@@ -36,7 +36,7 @@ The __Data__ tab (*Tools > Data*) shows what the plugin holds in memory, as JSON
 
 ### Support bundle
 
-One file with what a maintainer usually asks for: attach it to your GitHub issue. Tick what to put in it, then click *Download bundle*. *Plugin information*, *Plugin health*, *Plugin statistics*, *Coordinator information*, *Settings* and *Error history* are ticked by default; *Devices (raw)*, *Device names*, *Groups* and *Battery state* can be added. The file is named `z4d-support-<date>-<time>.json`.
+One file with what a maintainer usually asks for: attach it to your GitHub issue. Tick what to put in it, then click *Download bundle*. *Plugin information*, *Plugin health*, *Plugin statistics*, *Coordinator information*, *Settings* and *Error history* are ticked by default; *Devices (raw)*, *Device names*, *Green Power devices (raw)* (plugin 9.1.010 and later), *Groups* and *Battery state* can be added. The file is named `z4d-support-<date>-<time>.json`.
 
 Passwords, the Domoticz credentials and the network key are removed from the bundle, and from every download and copy of this tab. Including the *Error history* marks the errors as read, as opening the *Errors* tab does.
 

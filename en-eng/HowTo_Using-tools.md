@@ -20,6 +20,7 @@ For troubleshooting you might be asked for the **Devices (raw)** data, or for th
 | **Devices** | | | |
 | Devices (raw) | `/zdevice-raw` | The plugin's device database in memory: everything the plugin knows about each device. | Plugin Raw Devices |
 | Device names | `/zdevice-name` | The data of the *Device Management* page (names, model, health, parameters…). | zDevice-name |
+| Green Power devices (raw) | `/zgp-device-raw` | What the plugin keeps for each Green Power device, without the security keys (plugin 9.1.010 and later). Not shown with a coordinator that cannot pair Green Power devices (Texas Instruments, ZNP); the support bundle can still hold it. | — |
 | IEEE to NwkId | `/ieee2nwk-raw` | The table matching each device's IEEE address to its short address (NwkId). | IEEE to NWK Raw |
 | Battery state | `/battery-state` | Battery information of the devices, by level and update time. | Battery State |
 | Non-optimised devices | `/non-optmize-device-configuration/<NwkId>` | The discovery data of each device the plugin has no certified configuration for (see [Dealing with a non-optimized device](Problem_Dealing-with-none-optimized-device.md)). | Non-optimized devices |
