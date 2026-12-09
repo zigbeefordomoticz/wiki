@@ -1,6 +1,6 @@
 # Pair a Green Power device
 
-This how-to explains how to pair a Zigbee Green Power device (switch, remote, sensor) with the plugin, on the *Admin > Provisionning > Zigbee Green Power* page of the WebUI.
+This how-to explains how to pair a Zigbee Green Power device (switch, remote, sensor) with the plugin, on the *Admin > Provisioning > Zigbee Green Power* page of the WebUI.
 
 ## What is different with Green Power
 
@@ -21,9 +21,9 @@ The plugin learns about a Green Power device from the pairing request (*Commissi
 
 ## The Zigbee Green Power page
 
-*Admin > Provisionning* has two pages: **Zigbee & Zigbee 3.0** for the other devices (see [Add a new device](HowTo_Pairing-device.md)), and **Zigbee Green Power**.
+*Admin > Provisioning* has two pages: **Zigbee & Zigbee 3.0** for the other devices (see [Add a new device](HowTo_Pairing-device.md)), and **Zigbee Green Power**.
 
-![Admin > Provisionning > Zigbee Green Power, before pairing](Images/EN_WebUI-Admin-Provisioning-GreenPower-Closed.png)
+![Admin > Provisioning > Zigbee Green Power, before pairing](Images/EN_WebUI-Admin-Provisioning-GreenPower-Closed.png)
 
 * **Pair a Green Power device**: the device type, the *Open for 4 minutes* and *Stop* buttons, the time left, and the network channel. The Green Power pairing opens for Green Power devices only: the Zigbee network stays closed.
 * **Devices that joined**: the Green Power devices paired while the page is open, with their model, their Green Power device type and their widgets.
@@ -46,7 +46,7 @@ A device keeps its type when it is paired again. A paired device that got **no w
 
 ## Pairing
 
-1. Open the WebUI, *Admin > Provisionning > Zigbee Green Power*.
+1. Open the WebUI, *Admin > Provisioning > Zigbee Green Power*.
 1. Choose the **device type**. *Open for 4 minutes* stays disabled until you do.
 1. Click **Open for 4 minutes**. The page shows **Accepting Green Power devices**, the time left and *Pairing as:* the type you chose; the log shows **Pairing opened**.
 1. Put the device in its pairing mode, as its manual says (see [the Sunricher switch](#sunricher-zgp2801k2-dim) and [the NodOn switch](#nodon-cws-4-1-00) for examples).

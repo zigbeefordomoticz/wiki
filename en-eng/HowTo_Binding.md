@@ -17,11 +17,11 @@ The messages from the source to the target travel through the Zigbee network. If
 
 ## Create a binding
 
-From plugin 9.1.009, bindings are made from the source device, on the *Tools > Binding / Reporting* tab (see [WebUI Tools](WebUI_Tools.md#bindings)).
+From plugin 9.1.009, bindings are made from the source device, on the *Admin > Binding / Reporting* tab (*Tools > Binding / Reporting* in plugins 9.1.009 and 9.1.010; see [WebUI Admin](WebUI_Admin.md#binding--reporting)).
 
-1. Go to *Tools > Binding / Reporting* and choose the **source** device in the list on the left: the one that triggers the action (the switch, the remote, the sensor).
+1. Go to *Admin > Binding / Reporting* and choose the **source** device in the list on the left: the one that triggers the action (the switch, the remote, the sensor).
 
-   ![Tools > Binding / Reporting](Images/EN_WebUI-Tools-Binding-Reporting.png)
+   ![Binding / Reporting](Images/EN_WebUI-Tools-Binding-Reporting.png)
 
 1. The table lists the clusters of the device that can be bound, one row per endpoint and cluster, among:
 
@@ -58,7 +58,7 @@ Each endpoint is one button. Press a button and see which widget changes to know
 
 1. Pair the micromodule, and check that you can switch it from Domoticz. It has one widget, for example `Micromodule switch_Switch-00047400001f09a4-01`.
 1. Pair the double remote switch, and check that pressing its buttons updates its two widgets (`-01` and `-02`).
-1. In *Tools > Binding / Reporting*, choose the remote, click *+ Bind* on the cluster `0006` row of the endpoint of the button you want (for example `01`), choose the micromodule as target, wake the remote, and click *Bind*.
+1. In *Admin > Binding / Reporting*, choose the remote, click *+ Bind* on the cluster `0006` row of the endpoint of the button you want (for example `01`), choose the micromodule as target, wake the remote, and click *Bind*.
 1. That button now switches the micromodule directly. With a dimmer as target, add a second binding with the cluster `0008` to dim it too.
 
 The Legrand *Remote Shutter* doesn't accept bindings.
@@ -76,7 +76,7 @@ curl -X PUT http://127.0.0.1:9440/rest-z4d/1/binding-group \
 
 ## Check the bindings of a device
 
-On *Tools > Binding / Reporting*, choose the device and click *Read binding table* (wake a battery device first). The plugin asks the device for its binding table; a few seconds later, the *Bound to* column shows each target: another device, the *Coordinator*, or a group. The date of the last read is shown under the device name.
+On *Admin > Binding / Reporting*, choose the device and click *Read binding table* (wake a battery device first). The plugin asks the device for its binding table; a few seconds later, the *Bound to* column shows each target: another device, the *Coordinator*, or a group. The date of the last read is shown under the device name.
 
 Before plugin 9.1.009, this is only possible through the REST API, with the short address (NwkId) of the device:
 

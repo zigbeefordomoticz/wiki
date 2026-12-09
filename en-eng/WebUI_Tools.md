@@ -2,17 +2,28 @@
 
 Please refer to STEP 3 [Plugin Configuration](Plugin_Configuration.md) to get access to the Web interface administration.
 
-The __Tools__ page has five tabs:
+The __Tools__ page has three tabs:
 
 * [Data](#data) — look at the plugin's data, download it, and build a support bundle
-* [Command](#command) — send commands to a device
-* [Binding / Reporting](#binding--reporting) — bind clusters, and set how attributes report (zigpy coordinators only)
 * [Debug](#debug) — choose which parts of the plugin write debug messages
 * [Errors](#errors) — the errors recorded by the plugin
+
+From plugin 9.1.011, *Command* and *Binding / Reporting* are in the [Admin](WebUI_Admin.md) page. In plugins 9.1.009 and 9.1.010, they are tabs of this page (see [below](#command-and-binding--reporting)).
 
 > **Plugin 9.1.009 and later.** This page describes the Tools page available since plugin 9.1.009. In older versions, *Tools* is a drop-down menu with the pages *Tools*, *Command*, *Reporting*, *Binding*, *Debug* and *Error(s)*: the data is shown with one button per item and *Export*, binding is done by choosing a cluster then a source and a target, the debug modules are shown with *Advanced settings* and saved with *Validate*, and the errors are shown with *Log Error History (json)*.
 
 *Tools* in the menu bar opens the *Data* tab. The *Errors* tab carries a red dot while the plugin has errors you have not read.
+
+### Key figures
+
+From plugin 9.1.011, four figures are shown above the tabs. The colour of their dots is explained in [Status colours](WebUI_General-presentation.md#status-colours).
+
+| Figure | Content | Click |
+|--------|---------|-------|
+| Plugin | The plugin version and branch of a release. When the plugin runs from a git branch: the branch name and the commit, with a yellow dot (see [Why is the Plugin card yellow?](WebUI_General-presentation.md#why-is-the-plugin-card-yellow)). | — |
+| Certified devices | The version of the certified devices database the plugin uses. | — |
+| Debug modules on | How many debug switches are on, the logging options that are on by default included. Below: *logging as by default*, the number of devices the log is limited to (*devices logged*), or *All devices*. | The [Debug](#debug) tab |
+| Errors | *None new*, or *New errors* (in red) while the plugin has errors you have not read. | The [Errors](#errors) tab |
 
 ------------------------------------------------
 <a name="tools"></a>
@@ -43,135 +54,13 @@ The items are grouped by what they cover: *Plugin*, *Devices*, *Groups*, *Coordi
 Refer to [Use the plugin tools](HowTo_Using-tools.md) for what each item returns.
 
 ------------------------------------------------
-## Command
-
-The __Command__ tab (*Tools > Command*) sends commands to a device directly from the WebUI, without going through Domoticz.
-
-![Tools > Command](Images/EN_WebUI-Tools-Command.png)
-*This picture may have changed since this documentation was written.*
-
-Choose the device in the list on the left (search by name, NwkId or model). The routers come first; end devices are marked *end device, may be asleep*, as a sleeping device only gets the command when it wakes up.
-
-### Device commands
-
-The plugin offers the commands that match the widgets of the device, one row per widget type (the type is written under the row name):
-
-* **Power**: *On*, *Off*, *Toggle*;
-* **Level**: a slider, then *Send*;
-* **Cover** and **Cover position**: *Open*, *Close*, *Stop*, and a position slider;
-* **Set point**: a temperature, then *Send*;
-* **Colour**: a colour and a brightness, then *Send*;
-* **After a power cut**: the state the device takes when the power comes back (*Off*, *On*, *Toggle*, *Previous state*).
-
-**Identify** makes the device show itself: *Identify (15 s)*, or an effect (*Blink*, *Breathe*, *Okay*, *Channel change*, *Finish the effect*, *Stop the effect*) then *Send*.
-
-*Device commands* and *Identify* can be folded; the browser remembers which ones are folded. When the plugin offers no command for the device, the page says so: the raw Zigbee command below still works.
-
-### Raw Zigbee command
-
-With a zigpy coordinator (ZNP, EZSP/Bellows, deCONZ, BLZ), **Raw Zigbee command to this device** sends a raw Zigbee frame to the device chosen on the left. It is meant for advanced users who know the Zigbee Cluster Library (ZCL): the plugin does not check or build anything, and sends the payload exactly as typed.
-
-![Tools > Command, raw Zigbee command (zigpy)](Images/EN_WebUI-Tools-Command-zigpy.png)
-*This picture may have changed since this documentation was written.*
-
-All values are hexadecimal, without `0x`.
-
-| Field | What to enter |
-| ----- | ------------- |
-| *Profile* | `0104` (Home Automation) for ZCL commands, `0000` for ZDO/ZDP requests. |
-| *Cluster* | The cluster, for example `0000` (Basic), `0006` (On/Off), `0008` (Level Control). |
-| *Source ep* | The coordinator's endpoint, usually `01` (`00` for ZDO/ZDP). |
-| *Target ep* | The device endpoint that holds the cluster (`00` for ZDO/ZDP). It is filled with the first endpoint of the device. |
-| *Sequence* | The sequence number of the request, for example `55`. Use the same value as the sequence number inside the payload. |
-| *Send to a group* | Sends the frame as a group (multicast) request, to the *Group id* you enter, instead of the device. |
-| *Ask for an acknowledgement* | Asks the device for an APS acknowledgement. |
-| *Payload (hex)* | The complete ZCL frame, header included (see below). |
-
-Click *Send raw*. The WebUI only confirms that the command was sent; it does not show the device's answer. The plugin processes the answer like any other message from the device, so look at the plugin log to follow it.
-
-#### Building the payload
-
-The payload is the complete ZCL frame, written as one string of hexadecimal bytes:
-
-| Bytes | Content |
-| ----- | ------- |
-| 1 | Frame control: `00` for a general (profile-wide) command such as Read Attributes, `01` for a command specific to the cluster. Add `04` for a manufacturer-specific command (`04` or `05`). |
-| 2 | Manufacturer code, **only** for a manufacturer-specific command. |
-| 1 | Transaction sequence number, the same as *Sequence*. |
-| 1 | Command identifier, for example `00` Read Attributes, `02` Write Attributes. |
-| n | The command's fields. |
-
-> **Endianness:** Zigbee sends every value longer than one byte in **little-endian** order, least significant byte first. You must reverse the bytes yourself in the payload: attribute `0x0005` is typed `0500`, the manufacturer code `0x115F` is typed `5F11`, and a 16-bit value `0x012C` is typed `2C01`.
->
-> This only applies to the payload. The other fields (*Profile*, *Cluster*, *Sequence*…) are typed the normal way, as in the picture: `0104`, `0006`.
-
-The payload of the picture, `0055000000`, sent to the cluster `0006`, reads the *OnOff* attribute of the light:
-
-| Bytes | Meaning |
-| ----- | ------- |
-| `00` | Frame control: general command, from client to server |
-| `55` | Transaction sequence number (same as *Sequence*) |
-| `00` | Command Read Attributes |
-| `0000` | Attribute `0x0000` (OnOff), little-endian |
-
-More examples:
-
-| Goal | Cluster | Payload |
-| ---- | ------- | ------- |
-| Read the Model Identifier (attribute `0x0005`) | `0000` | `0055000500` |
-| Read the Manufacturer Name and Model Identifier (attributes `0x0004` and `0x0005`) | `0000` | `00550004000500` |
-| Switch on | `0006` | `015501` |
-| Switch off | `0006` | `015500` |
-| Toggle | `0006` | `015502` |
-
-With a ZiGate coordinator this part is replaced by **ZiGate command (raw)**, below the device, which sends a raw command to the ZiGate following the ZiGate protocol.
-
-### Sent from this page
-
-Every command sent from the tab is listed with its time, the device, what was sent and *Sent* (or *Error* when the plugin refused it). The list is kept until you leave the page.
-
-------------------------------------------------
+<a name="command"></a>
+<a name="binding--reporting"></a>
 <a name="bindings"></a>
 <a name="reporting"></a>
-## Binding / Reporting
+## Command and Binding / Reporting
 
-The __Binding / Reporting__ tab (*Tools > Binding / Reporting*) shows, for one device, what each of its clusters is bound to and, with a zigpy coordinator, how its attributes report.
-
-![Tools > Binding / Reporting](Images/EN_WebUI-Tools-Binding-Reporting.png)
-*This picture may have changed since this documentation was written.*
-
-Choose the device in the list on the left. The table has one row per endpoint and cluster that can be bound (plus any cluster that has a binding or a reporting configuration), with the endpoint under the cluster name.
-
-### Binding
-
-A binding makes the device send its commands or reports for one cluster directly to another device, without going through the coordinator. The *Bound to* column shows the targets found in the device's binding table: another device, the *Coordinator*, or a group.
-
-* *Read binding table* asks the device for its binding table; it shows a few seconds later, when the device answers. The date of the last read is shown under the device name.
-* *+ Bind* on a cluster row, then choose the target (the devices that have this cluster, with their endpoint) and click *Bind*.
-* The **×** of a target unbinds it.
-
-A battery device sleeps: wake it up (press one of its buttons) just before you read its table, bind it, or read and send its reporting, so that it receives the request.
-
-Refer to the tutorial [Bind two devices](HowTo_Binding.md) for more information.
-
-### Reporting
-
-With a zigpy coordinator, each reported attribute has its own row under its cluster, with its data type and three values: *Min (s)* and *Max (s)*, in seconds, and *Change* (the minimum change that triggers a report, only for values that are numbers). The device sends a report when the value has changed by at least *Change*, but not more often than every *Min*, and at least every *Max* even if nothing changed.
-
-* Change the values, then *Save (N)* stores them in the plugin for this device and, from plugin 9.1.011, sends them to it. *Discard* drops your changes.
-* *Send reporting again* sends the reporting configuration to the device now. Before plugin 9.1.011 it sent nothing to a battery device, and nothing to a mains powered one whose reporting was already as configured.
-* *Reporting back to defaults* drops the values of this device: it goes back to the plugin's default configuration. Nothing is sent: click *Send reporting again* for a battery device, which keeps its previous values until then.
-
-From plugin 9.1.011, *Read reporting* asks the device how it really reports. Its answer shows a few seconds later, and the date of the last answer is under the device name:
-
-* *device: 300* under *Min*, *Max* or *Change* is the value held by the device. It is in bold when it differs from the value saved in the plugin: the device did not receive the configuration, or does not accept this value.
-* *device: no reporting configured*: the device has no reporting for this attribute.
-* *device: not readable*: the device refused to answer for this attribute, with the Zigbee status it gave (`86` is an attribute it does not have).
-* An attribute the device reports, with no configuration in the plugin on that endpoint, has its own row with the values of the device only.
-
-A Zigbee device cannot list its reporting table: the plugin asks for the attributes it configures and for those it has read before, not for all the attributes of the device.
-
-With a ZiGate coordinator, only the binding part is shown.
+From plugin 9.1.011, *Command* and *Binding / Reporting* are tabs of the Admin page: see [Command](WebUI_Admin.md#command) and [Binding / Reporting](WebUI_Admin.md#binding--reporting). In plugins 9.1.009 and 9.1.010, they are tabs of this page, between *Data* and *Debug*.
 
 ------------------------------------------------
 ## Debug
