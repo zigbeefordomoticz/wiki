@@ -123,6 +123,8 @@ The `Python/zigpy...` modules show the messages of the zigpy library itself. The
 
 ## 5. What to put in the issue
 
+For a paired device that doesn't work well (a widget that stops updating, a wrong value, no reaction to commands, a device that drops off), [Document a device that doesn't work well](Troubleshooting_Document-a-malfunctioning-device.md) goes through what to collect from the WebUI, step by step, and gives an outline of the report.
+
 ### A bug on Domoticz-Zigbee
 
 * The plugin version and branch: the `Z4D starts with ...` line, or the *Plugin* version on the WebUI Dashboard.
