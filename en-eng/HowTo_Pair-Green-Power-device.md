@@ -17,7 +17,17 @@ The plugin learns about a Green Power device from the pairing request (*Commissi
 
 * **Let Domoticz accept new devices**, as for any pairing: see [Add a new device](HowTo_Pairing-device.md#before-you-start-let-domoticz-accept-new-devices).
 * **Know your network channel.** The page shows it under the pairing buttons: *Network on channel N*. A device you set to a channel by hand must use this one. Green Power devices use channels 11 to 26.
-* **Coordinator.** Tested with a Silicon Labs (EZSP) coordinator. With a deCONZ (ConBee, RaspBee) coordinator, the plugin opens the Green Power pairing too, but it has not been tested yet: please report how it goes. A **Texas Instruments (Z-Stack, ZNP)** coordinator cannot receive Green Power frames at all: it would need a router with full Green Power support between the device and the coordinator ([zigpy discussion #1955](https://github.com/zigpy/zigpy/discussions/1955)). Green Power is not supported with a Z-Stack coordinator. Other coordinators have not been tested yet.
+* **Coordinator.** Tested with a Silicon Labs (EZSP) coordinator. With a deCONZ (ConBee, RaspBee) coordinator, the plugin opens the Green Power pairing too, but it has not been tested yet: please report how it goes. A **Texas Instruments (Z-Stack, ZNP)** coordinator needs plugin 9.1.012 or later and a router that forwards the Green Power frames: see [With a Texas Instruments coordinator](#with-a-texas-instruments-z-stack-coordinator). Other coordinators have not been tested yet.
+
+### With a Texas Instruments (Z-Stack) coordinator
+
+*Plugin 9.1.012 and later. Before, the WebUI hides Green Power with this coordinator.*
+
+A Z-Stack coordinator does not hear Green Power devices itself ([zigpy discussion #1955](https://github.com/zigpy/zigpy/discussions/1955)). It needs a **Green Power proxy**: a mains-powered router, already paired with the plugin, that hears the device and forwards its frames to the coordinator. Without one, nothing pairs.
+
+* **Find a proxy.** In *Tools > Data > Devices (raw)*, look in `Epv2` for a router with an endpoint `f2` that has the cluster `0021`. Many mains-powered Zigbee 3.0 devices have it. Tested on 15 December 2026 with three Legrand devices: *Dimmer switch wo neutral*, *Shutter switch with neutral* and *Micromodule switch*.
+* **Stay close to it.** The proxy must be in range of the Green Power device when you pair it, and afterwards where you use it. The distance to the coordinator does not matter.
+* **Close the pairing once the device is paired**: click **Stop**. The Legrand proxies forward nothing from a paired device while the pairing is open: its widget does not move until the pairing is closed, or until the 4 minutes are over.
 
 ## The Zigbee Green Power page
 
@@ -69,7 +79,8 @@ A device keeps its type when it is paired again. A paired device that got **no w
 | *Paired, but no widget for this device* | The device is paired, but no configuration gives it a widget (with *Automatic*) | Pair it again with a device type, or report it with the plugin log |
 | *The device is paired but still in its pairing mode* | A paired device still sends pairing requests | Take it out of its pairing mode |
 | *Heard: Off*, *Heard: Move Up With On/Off*… without a hint | A paired device used normally (listed while the pairing is open) | Nothing |
-| Nothing at all | The network does not hear the device | Check the channel, move closer to the coordinator, check the pairing mode |
+| Nothing at all | The network does not hear the device | Check the channel, move closer to the coordinator (with a Z-Stack coordinator: to the [proxy](#with-a-texas-instruments-z-stack-coordinator)), check the pairing mode |
+| *Paired*, then nothing when you use the device | With a Z-Stack coordinator, the proxy may forward nothing while the pairing is open | Click **Stop**, then try again |
 
 ### Green Power with the Zigbee pairing
 
@@ -77,7 +88,7 @@ The setting **Accept Green Power devices when pairing is open** (`GreenPowerEnab
 
 ## Sunricher ZGP2801K2-DIM
 
-Green Power switch with an *On* and an *Off* button: a short press sends *On* or *Off*, holding a button dims up or down until it is released. Tested on 7 November 2026 with a Silicon Labs coordinator on channel 11.
+Green Power switch with an *On* and an *Off* button: a short press sends *On* or *Off*, holding a button dims up or down until it is released. Tested on channel 11 with a Silicon Labs coordinator (7 November 2026), and with a Texas Instruments coordinator through Legrand routers (15 December 2026).
 
 1. On the *Zigbee Green Power* page, choose **On/Off switch with dimming**, click **Open for 4 minutes**, and wait for **Pairing opened** in the log.
 1. Put the switch in its pairing mode, always with the **On** button:

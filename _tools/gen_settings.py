@@ -48,7 +48,7 @@ NOTES = {
     "pingDevices": "How often: `pingDevicesFeq`.",
     "Ping": "ZiGate coordinators only.",
     "enableNativeScenes": "Needs Group Management and a zigpy coordinator.",
-    "GreenPowerEnable": "Not offered on Texas Instruments (Z-Stack) coordinators, which cannot receive Green Power frames directly.",
+    "GreenPowerEnable": "A Texas Instruments (Z-Stack) coordinator needs plugin 9.1.012 or later and a [Green Power proxy](HowTo_Pair-Green-Power-device.md#with-a-texas-instruments-z-stack-coordinator).",
     "zigatePartOfGroupTint": "Shown with Silicon Labs (EZSP) coordinators only. See [Muller Licht / Tint](Corner_Tint.md).",
     "zigatePartOfGroup0000": "Shown with Silicon Labs (EZSP) coordinators only. Group 0000 is used by Ikea and Xiaomi switches, see [Ikea Tradfri](Corner_Ikea-Tradfri.md).",
     "Livolo": "See [Livolo](Corner_Livolo.md).",

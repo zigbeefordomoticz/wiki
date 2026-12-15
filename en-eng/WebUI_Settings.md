@@ -45,7 +45,7 @@ Enable the services you want to be active
 | `MatomoOptIn` | Enable the plugin to collect informations for analyticz purposes such as Coordinator model, version... | on |  |  | See [Plugin statistics](WebUI_Statistics.md) for what is sent. |
 | `enablegroupmanagement` | Enable Groups | off |  | plugin restart | See [Group Management](HowTo_Group-management.md). |
 | `enableNativeScenes` | Enable native Zigbee scenes | off |  | plugin restart | Needs Group Management and a zigpy coordinator. |
-| `GreenPowerEnable` | Accept Green Power devices when pairing is open | off |  |  | Not offered on Texas Instruments (Z-Stack) coordinators, which cannot receive Green Power frames directly. |
+| `GreenPowerEnable` | Accept Green Power devices when pairing is open | off |  |  | A Texas Instruments (Z-Stack) coordinator needs plugin 9.1.012 or later and a [Green Power proxy](HowTo_Pair-Green-Power-device.md#with-a-texas-instruments-z-stack-coordinator). |
 | `internetAccess` | Allow Internet access | on |  | plugin restart | Used to check for plugin and firmware updates, to update the certified devices database and for OTA firmware repositories. It doesn't control the [statistics](WebUI_Statistics.md). |
 | `DomoticzCustomMenu` | Enable Plugin WebUI from Domoticz Custom menu | on |  | plugin restart | See [Plugin integration](Plugin_Integration.md). |
 | `NightShift` | Push background activity from 11PM to 6AM | off |  |  |  |
