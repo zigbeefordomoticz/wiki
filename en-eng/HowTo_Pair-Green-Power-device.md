@@ -26,6 +26,7 @@ The plugin learns about a Green Power device from the pairing request (*Commissi
 A Z-Stack coordinator does not hear Green Power devices itself ([zigpy discussion #1955](https://github.com/zigpy/zigpy/discussions/1955)). It needs a **Green Power proxy**: a mains-powered router, already paired with the plugin, that hears the device and forwards its frames to the coordinator. Without one, nothing pairs.
 
 * **Find a proxy.** In *Tools > Data > Devices (raw)*, look in `Epv2` for a router with an endpoint `f2` that has the cluster `0021`. Many mains-powered Zigbee 3.0 devices have it. Tested on 15 December 2026 with three Legrand devices: *Dimmer switch wo neutral*, *Shutter switch with neutral* and *Micromodule switch*.
+* **Pair the proxy first.** The *Zigbee Green Power* page opens the pairing for Green Power devices only, so a new router cannot join from there. Add it from the *Zigbee & Zigbee 3.0* page (see [Add a new device](HowTo_Pairing-device.md)). Once it is in the network, there is nothing to set on it: opening the Green Power pairing also tells the proxies to listen.
 * **Stay close to it.** The proxy must be in range of the Green Power device when you pair it, and afterwards where you use it. The distance to the coordinator does not matter.
 * **Close the pairing once the device is paired**: click **Stop**. The Legrand proxies forward nothing from a paired device while the pairing is open: its widget does not move until the pairing is closed, or until the 4 minutes are over.
 
