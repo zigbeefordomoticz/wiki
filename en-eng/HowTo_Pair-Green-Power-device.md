@@ -97,6 +97,7 @@ Green Power switch with an *On* and an *Off* button: a short press sends *On* or
    1. press and hold *On* for more than 10 seconds again, then release it.
 1. Wait for a second, then press *On*, and keep pressing *On* every second or two.
 1. As soon as the log shows **Paired**, close the pairing mode of the switch: press **Off** once.
+1. With a Texas Instruments coordinator, click **Stop** before you use the switch (see [why](#with-a-texas-instruments-z-stack-coordinator)).
 
 Each press of *On* in the pairing mode sends a pairing request and moves the switch to the next channel, starting at channel 11: keep pressing until the log shows *Paired*. A press of the other button ends the pairing mode.
 
@@ -104,7 +105,7 @@ The switch declares itself as an On/Off switch (Green Power device type `0x02`) 
 
 ## NodOn CWS-4-1-00
 
-Battery-free wall switch with four buttons, *A0* and *B0* at the top, *AI* and *BI* at the bottom, on two rockers (left and right), or on one wide rocker. A Green Power *Generic Switch*: every button sends the same command, *8-bit Vector Press*, with the button in its payload, and *8-bit Vector Release* when it is released. Tested on 18 November 2026 with a Silicon Labs coordinator on channel 11.
+Battery-free wall switch with four buttons, *A0* and *B0* at the top, *AI* and *BI* at the bottom, on two rockers (left and right), or on one wide rocker. A Green Power *Generic Switch*: every button sends the same command, *8-bit Vector Press*, with the button in its payload, and *8-bit Vector Release* when it is released. Tested on channel 11 with a Silicon Labs coordinator (18 November 2026), and with a Texas Instruments coordinator through Legrand routers (15 December 2026).
 
 The switch pairs on the channel of the button you hold, so check the network channel first: the *Zigbee Green Power* page shows it.
 
@@ -121,6 +122,7 @@ The switch pairs on the channel of the button you hold, so check the network cha
 1. Click **Open for 4 minutes**, and wait for **Pairing opened** in the log.
 1. Press and hold the button of the network channel (*B0* for channel 11) for **7 seconds or more**, then release it. The log shows *Heard: Commissioning*, then **Paired**.
 1. Close the pairing mode of the switch: press **AI and B0 together**. This also confirms the channel to the switch.
+1. With a Texas Instruments coordinator, click **Stop** before you use the switch (see [why](#with-a-texas-instruments-z-stack-coordinator)).
 
 If the network is on another channel than 11, 15, 20 or 25, the manual of the switch gives no direct pairing procedure.
 
