@@ -6,7 +6,7 @@ The plugin WebUI (port `9440` by default) has **no login of its own**. Whoever c
 
 So the WebUI port must never be opened on your Internet box. To use it from outside your home:
 
-* **prefer a VPN** to your local network; nothing is exposed;
+* **prefer a VPN** to your local network: neither Domoticz nor the WebUI is exposed (see [Remote access with a VPN](HowTo_Remote-Access-VPN.md));
 * otherwise, put a reverse proxy in front of it that asks for a user name and password, and make the WebUI reachable **only through that proxy**. This page does it with nginx and a Let's Encrypt certificate on Debian / Ubuntu / Raspberry Pi OS. [Reverse proxy with Caddy](HowTo_Reverse-Proxy-with-Caddy.md) does the same with less configuration, and [Reverse proxy with Apache 2](HowTo_Reverse-Proxy-with-Apache2.md) with Apache.
 
 Once done:
