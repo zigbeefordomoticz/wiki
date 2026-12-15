@@ -14,6 +14,7 @@
 * [Q12. My ZiGate is no longer supported: what should I replace it with ?](#q12-my-zigate-is-no-longer-supported-what-should-i-replace-it-with-)
 * [Q13. How do I uninstall the plugin ?](#q13-how-do-i-uninstall-the-plugin-)
 * [Q14. Can I delete the large files in `.git/objects/pack` ?](#q14-can-i-delete-the-large-files-in-gitobjectspack-)
+* [Q15. How do I see the firmware version of a device ?](#q15-how-do-i-see-the-firmware-version-of-a-device-)
 
 ## Troubleshooting
 
@@ -176,6 +177,20 @@ The plugin no longer supports ZiGate coordinators. Pick a Texas Instruments, Sil
 ## Q14. Can I delete the large files in `.git/objects/pack` ?
 
 No. They are the git history of the plugin: the plugin runs without them, but it can't be updated any more. You can make them much smaller, or repair the plugin folder if you already deleted them: see [Reduce the disk space used by the plugin](Plugin_Update.md#reduce-the-disk-space-used-by-the-plugin).
+
+------------
+
+## Q15. How do I see the firmware version of a device ?
+
+1. In the WebUI, open *Management > Devices* and click the row of the device to open its [details](WebUI_Management.md#device-details).
+1. Click *Copy device info*, then paste the text into a text editor.
+1. Search for `"SWBUILD"`: its value is the firmware version, for example `1.9.27`.
+
+If `"SWBUILD"` is not there, search for `"4000"` in the `"0000"` section, under `"Ep"` (usually endpoint `"01"`): it is the same value. Don't use `"SWBUILD_1"`: it is the date code.
+
+Some devices don't report this version. If a firmware file for the device is loaded in the plugin, *Admin > Firmware* shows the version the device gave when it last asked for an update, as a hexadecimal number such as `0x191B3685`: see [Updating the firmware of a Zigbee device](HowTo_Update-device-firmware.md).
+
+The firmware version of the coordinator is on the [Dashboard](WebUI_Dashboard.md).
 
 ------------
 

@@ -55,6 +55,9 @@ Step 5 is usually how you find out an update is available at all.
 
 ## Step 1 — Find out that a firmware exists
 
+To see which version a device runs now, see
+[How do I see the firmware version of a device ?](Problem_FAQ.md#q15-how-do-i-see-the-firmware-version-of-a-device-)
+
 With `checkFirmwareAgainstZigbeeOTARepository` enabled (it is, by default), the plugin
 checks devices against published firmware indexes and reports what it finds:
 
