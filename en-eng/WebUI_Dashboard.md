@@ -67,7 +67,11 @@ Each family of devices is a bar, split by state. Click a part of a bar, or one o
 
 ## Refreshing
 
-The dashboard is not refreshed automatically: click *Refresh* to update it. To have it refresh every 10 seconds, press `Alt`+`Z` (or type `z`, `i`, `g`); press it again to stop.
+By default the dashboard is not refreshed automatically: click *Refresh* to update it.
+
+To have it refresh every 7 seconds, switch on **Auto-refresh** in the menu bar (the round arrows, green when on), from plugin 9.1.012. Your browser remembers the choice. The shortcut `Alt`+`Z` (or type `z`, `i`, `g`) does the same; it is the only way before plugin 9.1.012, where the choice is lost when the page is reloaded.
+
+From plugin 9.1.012, the footer, the *Error(s) detected* indicator and the *Accept new hardware* switch stay up to date on every page, even with *Auto-refresh* off: they are read every 30 seconds, and not at all while the browser tab is hidden.
 
 ## The footer
 

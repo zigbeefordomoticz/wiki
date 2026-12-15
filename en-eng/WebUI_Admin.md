@@ -125,7 +125,7 @@ The __Plugin__ tab (*Admin > Plugin*) upgrades and restarts the plugin.
 
 **Upgrade the plugin** shows the installed version (for a release), the branch, the commit and the version of the certified devices database. The upgrade has two steps, and nothing changes until you restart:
 
-1. **Upgrade**: click *Upgrade*. The plugin pulls the latest version of the branch you are on and installs the Python modules it needs (it runs the plugin's `Tools/plugin-auto-upgrade.sh` script, and can take several minutes: keep the page open). The output of the script is displayed. If it fails, read the output and upgrade manually as described in [Plugin update](Plugin_Update.md).
+1. **Upgrade**: click *Upgrade*. The plugin pulls the latest version of the branch you are on and installs the Python modules it needs (it runs the plugin's `Tools/plugin-auto-upgrade.sh` script, and can take several minutes: keep the page open). The output of the script is displayed, and also written to the Domoticz log. If it fails, the plugin records it in *Tools > Errors* (from plugin 9.1.012 as a single error, `UPG0001`, with the lines that explain the failure; before, one error per line of output): read the output and upgrade manually as described in [Plugin update](Plugin_Update.md).
 2. **Restart the plugin**: when the upgrade is done, click *Restart now* to load the new version. *Upgrade again* runs the upgrade once more.
 
 **Restart**: *Restart…* restarts the plugin, after a confirmation. Devices stay paired, and the WebUI reconnects when the plugin is back. Use it after a setting that needs a restart, when the *Restart needed* card or the blinking indicator of the menu bar says so.

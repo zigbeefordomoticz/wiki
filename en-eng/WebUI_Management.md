@@ -88,14 +88,15 @@ Click anywhere else on a row (or press `Enter` on a selected row) to open the de
 
 ![Device details, LQI and RSSI](Images/EN_WebUI-Management-Device-Details.png)
 
-*A router with RSSI readings: both charts are shown.*
+*A router with RSSI readings: both charts are shown. Picture taken before plugin 9.1.012, without the Firmware line.*
 
 ![Device details, LQI only](Images/EN_WebUI-Management-Device-Details-LQI-only.png)
 
 *A battery device with no RSSI reading: only the LQI chart is shown.*
 
 * **From the device configuration**: the description and the comment of the device configuration, and a *Blakadder* line: a link to the device page on [zigbee.blakadder.com](https://zigbee.blakadder.com) or, when there is none yet, a *Please create the device info* link to add it.
-* **The device**: name, network id (short id), IEEE, model, manufacturer (code and name), Profile ID and Device ID with their meaning, health.
+* **The device**: name, network id (short id), IEEE, model, manufacturer (code and name), firmware, Profile ID and Device ID with their meaning, health, last seen and, for a battery device, its battery level.
+* **Firmware** (from plugin 9.1.012): the version the device reports, for example `1.9.27`, then the version of its firmware image, for example `OTA 0x191B3685`. The second one is what the device gave when it last asked for an update: it is the number *Admin > Firmware* compares with the firmware files. Some devices give only one of the two, and some none (*—*). Before plugin 9.1.012, see [How do I see the firmware version of a device ?](Problem_FAQ.md#q15-how-do-i-see-the-firmware-version-of-a-device-)
 * **Link quality (LQI), last readings**: one bar per message for the last 10 messages received from the device, oldest on the left, on the 0–255 scale. As in the list, a bar is green from 100, orange from 40 and red below, and the two dashed lines mark these limits. Below the chart: the latest, lowest and highest values. The LQI is measured on the **last hop** only: for a device that goes through a router, it is the link between that router and the coordinator.
 * **Signal strength (RSSI), last readings**: the same chart for the RSSI, in dBm, on a −100 to 0 dBm scale: green from −65 dBm, orange from −80 dBm, red below. The RSSI is the signal strength of the last frame the coordinator received from the device, also measured on the **last hop** only. It is shown only when the coordinator reports it: Silicon Labs (EZSP) and deCONZ coordinators.
 * **Messages received since plugin start**: the number of *ZDO* messages (network management, discovery) and *ZCL* messages (attribute reports, commands) the plugin received from this device. The counters start at 0 each time the plugin starts and are not saved. Every message is counted, a repeated one included. See [ZDO and ZCL messages](#zdo-and-zcl-messages).
@@ -104,7 +105,7 @@ Click anywhere else on a row (or press `Enter` on a selected row) to open the de
 
 The buttons at the bottom:
 
-* **Remove device**: removes the device from the plugin, after confirmation, and (plugin 9.1.011 and later) asks it to leave the network. It is only available for a device whose pairing failed, that is not in Domoticz, or that has no widget; the plugin refuses a device that still has widgets in Domoticz. To remove a working device, see [Remove a device](HowTo_Remove-device.md).
+* **Remove device**: removes the device from the plugin, after confirmation, and (plugin 9.1.011 and later) asks it to leave the network. It is only available for a device without widgets in Domoticz (before plugin 9.1.012, also for a device whose pairing failed or that is not in Domoticz, but from 9.1.011 the plugin refuses it if it still has widgets). To remove a working device, see [Remove a device](HowTo_Remove-device.md).
 * **Copy device info**: copies the discovery data of the device (what the plugin learned during pairing) to the clipboard, ready to paste into a request for support or for the optimization of the device (see [Dealing with a non-optimized device](Problem_Dealing-with-none-optimized-device.md)).
 * **Parameters**: opens the [parameter panel](#parameters).
 * **Close**.

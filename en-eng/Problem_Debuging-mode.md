@@ -16,6 +16,7 @@ At startup, the DomoticZ log tells you which file is used: `Z4D Please watch plu
 
 * **Debug messages only go to this file.** Errors, warnings and status messages are also sent to the DomoticZ log.
 * The file is rotated every night at midnight, and the last 7 files are kept (`loggingBackupCount`). If you set `loggingMaxMegaBytes` to a value above 0, the file is rotated when it reaches that size instead.
+* You can delete the file while the plugin runs: the plugin creates it again with the next message. Before plugin 9.1.012, nothing more is written until the next rotation or a plugin restart.
 * If you disable `enablePluginLogging` (restart needed), there is no file: all messages, including debug, go to the DomoticZ log (`Z4D Plugin logs are redirected to Domoticz log`).
 
 The errors are also kept in `Logs/PluginZigbee_log_error_history_<hardware id>.json`, with their context. You can download it from **WebUI > Tools > Errors > Download .json** (before plugin 9.1.009: *Tools > Error(s) > Log Error History (json)*), and attach it when you report an issue.
