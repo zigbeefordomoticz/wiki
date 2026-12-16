@@ -51,7 +51,7 @@ If the device is not reset, it stays in the network and keeps sending its data t
 
 If the device still appears in *Management > Devices* (for example a device whose widgets were deleted while the plugin was stopped, or whose pairing never completed), click its row to open the device details, click *Remove device* and confirm. See [WebUI Management](WebUI_Management.md#device-details). Before plugin 9.1.009, click the trash icon in the *Del.* column instead.
 
-*Remove device* is only available for a device whose pairing failed, that is not in Domoticz, or that has no widget. The plugin refuses to remove a device that still has widgets in Domoticz, and says so: delete its last widget instead (see [above](#what-the-plugin-does-when-you-delete-the-widgets)). The coordinator cannot be removed.
+*Remove device* is only available for a device without widgets in Domoticz. For a device that still has widgets, delete its last widget instead (see [above](#what-the-plugin-does-when-you-delete-the-widgets)). Before plugin 9.1.012, the button was also active for a device whose pairing failed or that is not in Domoticz, even with widgets; from 9.1.011 the plugin then refuses, and says so. The coordinator cannot be removed.
 
 With plugin 9.1.011 and later, *Remove device* also asks the device to leave the network and the coordinator to forget it, as deleting the last widget does. The log shows:
 

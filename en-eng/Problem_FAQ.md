@@ -182,13 +182,9 @@ No. They are the git history of the plugin: the plugin runs without them, but it
 
 ## Q15. How do I see the firmware version of a device ?
 
-1. In the WebUI, open *Management > Devices* and click the row of the device to open its [details](WebUI_Management.md#device-details).
-1. Click *Copy device info*, then paste the text into a text editor.
-1. Search for `"SWBUILD"`: its value is the firmware version, for example `1.9.27`.
+In the WebUI, open *Management > Devices* and click the row of the device: the **Firmware** line of its [details](WebUI_Management.md#device-details) gives the version, for example `1.9.27 · OTA 0x191B3685`. The `OTA` number is the one to compare with a firmware file: see [Updating the firmware of a Zigbee device](HowTo_Update-device-firmware.md). A *—* means that the device reported no version.
 
-If `"SWBUILD"` is not there, search for `"4000"` in the `"0000"` section, under `"Ep"` (usually endpoint `"01"`): it is the same value. Don't use `"SWBUILD_1"`: it is the date code.
-
-Some devices don't report this version. If a firmware file for the device is loaded in the plugin, *Admin > Firmware* shows the version the device gave when it last asked for an update, as a hexadecimal number such as `0x191B3685`: see [Updating the firmware of a Zigbee device](HowTo_Update-device-firmware.md).
+Before plugin 9.1.012 there is no *Firmware* line: click *Copy device info* in the same window, paste the text into a text editor and search for `"SWBUILD"` or, if it is not there, for `"4000"` in the `"0000"` section, under `"Ep"`. Don't use `"SWBUILD_1"`: it is the date code.
 
 The firmware version of the coordinator is on the [Dashboard](WebUI_Dashboard.md).
 

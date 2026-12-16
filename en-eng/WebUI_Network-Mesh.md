@@ -103,7 +103,7 @@ its network id alone. **Click** something to open its panel underneath:
   ([Direction](#direction-and-why-both-are-drawn-as-one-link));
 * an **arrow**, in the routing view - the destinations that hop carries.
 
-The node clicked is drawn with a thick dark border, and its links stand out from the rest of the
+The node clicked is drawn with a thick dark border (light in the dark theme), and its links stand out from the rest of the
 mesh. In the screenshot Led #2 Bureau is the selected node; the red square is a different thing, a
 device that is **not reachable**.
 

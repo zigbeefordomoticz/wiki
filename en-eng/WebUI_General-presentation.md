@@ -38,11 +38,13 @@ The menu bar at the top of every page gives access to the following sections:
 On the right of the menu bar:
 
 * **Accept new hardware**: a switch that opens the network for pairing for 4 minutes, then closes it again. See [Add a new device](HowTo_Pairing-device.md).
+* **Auto-refresh** (round arrows, from plugin 9.1.012): click it to refresh the [Dashboard](WebUI_Dashboard.md#refreshing) every few seconds; it is green when on. Your browser remembers the choice, and it is off by default.
+* **Theme** (from plugin 9.1.012): *System* follows the light or dark mode of your computer or phone, *Light* and *Dark* force one. Every page follows it, charts included. Each browser keeps its own choice; the default is *System*, so the WebUI turns dark by itself if your system is in dark mode.
 * **Language**: a flag selects the interface language (English, French, Dutch, Spanish, German, Italian).
 * **Restart needed** (blinking exclamation mark): a change is waiting for a plugin restart. Click it to go to *Admin > Plugin*, where the plugin can be restarted. From plugin 9.1.009, a *Restart needed* card also shows at the top of the *Admin* page.
 * **Error(s) detected** (blinking red triangle): the plugin has recorded errors. Click it to go to *Tools > Errors* (*Tools > Error(s)* before plugin 9.1.009). See [Deal with errors](HowTo_Dealing-plugin-errors.md).
 
-On a narrow screen the menu collapses behind a ☰ button, and the *Accept new hardware* switch and the language flag move to the bottom of that menu.
+On a narrow screen the menu collapses behind a ☰ button, and the theme menu and the language flag move to the bottom of that menu, with an *Auto-refresh* switch. The *Accept new hardware* switch stays next to the ☰ button.
 
 ## Status colours
 
@@ -122,7 +124,7 @@ The **disabled** devices count nowhere in these colours. A Green Power device is
 
 So the footer can be yellow while the coordinator dot is green: the coordinator is fine, and a group scan is running.
 
-The cards of Admin and Network are read when the page opens, those of the Dashboard when it is [refreshed](WebUI_Dashboard.md#refreshing). The footer is read at each page. They can therefore differ for a moment.
+The cards of Admin and Network are read when the page opens, those of the Dashboard when it is [refreshed](WebUI_Dashboard.md#refreshing). The footer is refreshed on its own, on every page: every 30 seconds, or every 7 seconds with *Auto-refresh* on (before plugin 9.1.012, only when the page loads, unless the automatic refresh is on). They can therefore differ for a moment.
 
 ------------------------------------------------
 
