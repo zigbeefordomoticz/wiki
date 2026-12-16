@@ -67,7 +67,44 @@ Later, the plugin upgrade from the WebUI (*Admin > Plugin*) detects the virtual 
 
 ## 5. Start Domoticz with the virtual environment
 
-Domoticz uses the virtual environment when it is started with the `VIRTUAL_ENV` and `PATH` environment variables pointing to it.
+Domoticz uses the virtual environment when it is started with the `VIRTUAL_ENV` and `PATH` environment variables pointing to it. Where to set them depends on how Domoticz is started:
+
+* **`/etc/init.d/domoticz.sh` exists:** Domoticz is started by the init script. This is what the official installer (`install.domoticz.com`) sets up. Follow [With the init script](#with-the-init-script-etcinitddomoticzsh).
+* **`/etc/systemd/system/domoticz.service` exists:** Domoticz is started by a systemd service, which you usually created yourself. Follow [With systemd](#with-systemd-domoticzservice).
+
+```bash
+ls -l /etc/init.d/domoticz.sh /etc/systemd/system/domoticz.service
+```
+
+### With the init script (`/etc/init.d/domoticz.sh`)
+
+> **Edit `/etc/init.d/domoticz.sh`, not `/home/pi/domoticz/domoticz.sh`.** The file in the Domoticz folder is only the template the installer copies to `/etc/init.d/`. Changing it has no effect on how Domoticz starts.
+
+1. Open the script:
+
+   ```bash
+   sudo nano /etc/init.d/domoticz.sh
+   ```
+
+1. Add these two lines after the `DAEMON_ARGS=...` lines, before `# Exit if the package is not installed`:
+
+   ```bash
+   export VIRTUAL_ENV=/home/pi/Domoticz_Python_Environment
+   export PATH="$VIRTUAL_ENV/bin:$PATH"
+   ```
+
+   They must come after the `PATH=/sbin:/bin:...` line at the top of the script: placed before it, your `PATH` would be overwritten.
+
+1. Remove any `export PYTHONPATH=...` line used for the plugin (see [Older setups with PYTHONPATH](#older-setups-with-pythonpath)). A line starting with `#` is a comment and can stay.
+
+1. Restart Domoticz:
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo service domoticz.sh restart
+   ```
+
+> **After running the Domoticz installer again** (to update or reconfigure Domoticz), `/etc/init.d/domoticz.sh` is written again from the template and your two lines are lost. Add them again, then restart Domoticz.
 
 ### With systemd (`domoticz.service`)
 
@@ -104,20 +141,7 @@ sudo systemctl daemon-reload
 sudo systemctl restart domoticz
 ```
 
-### With the `domoticz.sh` init script
-
-In the `do_start()` function, before the line `start-stop-daemon --chuid $USERNAME --start --quiet --pidfile $PIDFILE --exec $DAEMON --test > /dev/null || return 1`, add:
-
-```bash
-export VIRTUAL_ENV=/home/pi/Domoticz_Python_Environment
-export PATH="$VIRTUAL_ENV/bin:$PATH"
-```
-
-Putting the two lines at the top of the script, next to the other variables (`NAME`, `USERNAME`, …), works as well. Remove any `export PYTHONPATH=...` line used for the plugin (see [Older setups with PYTHONPATH](#older-setups-with-pythonpath)). Then restart Domoticz:
-
-```bash
-sudo service domoticz.sh restart
-```
+> **Running the Domoticz installer again** removes `/etc/systemd/system/domoticz.service` and goes back to the init script. Keep a copy of your service file.
 
 ## 6. Check
 
