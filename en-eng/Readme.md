@@ -130,6 +130,7 @@ For users who want to go further: describe a device yourself, reach the WebUI fr
   * [Model name resolution and `Conf/Local-Devices` precedence](Technical/Model-name-resolution.md)
 * [Serve the WebUI over HTTPS](HowTo_WebUI-HTTPS.md) — certificate, address, the *Custom* menu
 * Reach the WebUI from outside:
+  * [Remote access with a VPN](HowTo_Remote-Access-VPN.md) — recommended: WireGuard, without exposing Domoticz or the WebUI
   * [Reverse proxy with Caddy](HowTo_Reverse-Proxy-with-Caddy.md)
   * [Reverse proxy with Apache 2](HowTo_Reverse-Proxy-with-Apache2.md)
   * [Reverse proxy with nginx](HowTo_Dashboard-Access-Basic-Auth.md)
