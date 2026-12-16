@@ -92,7 +92,7 @@ See [What is the python version running under Domoticz](HowTo_PythonVirtualEnv.m
    python3 -m pip install -r requirements.txt --upgrade
    ```
 
-1. Make Domoticz start with this virtual environment (`VIRTUAL_ENV` and `PATH` in the systemd service or in `domoticz.sh`). This is a one-time setup, described in [Using Python Virtual Environment](HowTo_PythonVirtualEnv.md#5-start-domoticz-with-the-virtual-environment).
+1. Make Domoticz start with this virtual environment (`VIRTUAL_ENV` and `PATH` in `/etc/init.d/domoticz.sh`, which the official Domoticz installer sets up, or in your systemd service). This is a one-time setup, described in [Using Python Virtual Environment](HowTo_PythonVirtualEnv.md#5-start-domoticz-with-the-virtual-environment).
 
 1. Give the plugin files to the user running Domoticz (adapt __pi:pi__ to your __user:group__; mind the dot at the end) and make __plugin.py__ executable:
 
@@ -104,10 +104,10 @@ See [What is the python version running under Domoticz](HowTo_PythonVirtualEnv.m
 1. Restart Domoticz:
 
    ```bash
-   sudo systemctl restart domoticz
+   sudo service domoticz.sh restart
    ```
 
-   (or `sudo service domoticz.sh restart` if you still use the old init script).
+   (or `sudo systemctl restart domoticz` if Domoticz is started by a systemd service).
 
 The ZigBee for DomoticZ plugin appears in the hardware list (at the very bottom of the __Type__ list).
 Move on to [step 2 Plugin settings](Plugin_Settings.md).

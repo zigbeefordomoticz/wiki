@@ -84,7 +84,7 @@ sudo cat /proc/$(pidof domoticz)/environ | tr '\0' '\n' | grep -E '^(VIRTUAL_ENV
 * `VIRTUAL_ENV=...` is listed: Domoticz already uses a virtual environment. Note its path and go to [A.4](#a4--switch-the-plugin-code-to-stable9).
 * `PYTHONPATH=...` is listed, or neither of them: the modules are in a `PYTHONPATH` folder or in the system Python. You **set up a virtual environment** in [A.5](#a5--install-the-python-modules-in-a-virtual-environment) and [A.6](#a6--start-domoticz-with-the-virtual-environment).
 
-The start configuration of Domoticz is in `systemctl cat domoticz` (systemd service), or in `/etc/init.d/domoticz.sh` (old init script).
+The start configuration of Domoticz is in `systemctl cat domoticz` (systemd service), or in `/etc/init.d/domoticz.sh` (init script, set up by the official Domoticz installer).
 
 ### A.4 — Switch the plugin code to stable9
 
