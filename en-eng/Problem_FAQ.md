@@ -26,6 +26,7 @@
 * [T6. The WebUI shows `Unknown error` right after a plugin restart](#t6-the-webui-shows-unknown-error-right-after-a-plugin-restart)
 * [T7. The topology shows only the coordinator, or the routers disappear after a restart](#t7-the-topology-shows-only-the-coordinator-or-the-routers-disappear-after-a-restart)
 * [T8. With a Texas Instruments coordinator, new devices leave and join again in a loop](#t8-with-a-texas-instruments-coordinator-new-devices-leave-and-join-again-in-a-loop)
+* [T9. A device still sends its values, but doesn't react to commands](#t9-a-device-still-sends-its-values-but-doesnt-react-to-commands)
 
 ## Errors
 
@@ -325,6 +326,35 @@ __The fix: rewrite the table without the devices that no longer exist.__ Restori
 Be careful in step 3: a device that still exists and that you removed from the file loses its link key, and must be paired again.
 
 The table fills up again over time if you pair and remove many devices. Repeat the cleanup when it happens.
+
+------------
+
+## T9. A device still sends its values, but doesn't react to commands
+
+The widgets of the device are updated (temperature, valve position…), but a command from DomoticZ has no effect. In the log (plugin __9.1.011 and above__) these two lines come back for the same device, where `1a2b` is its short address:
+
+```text
+Device 1a2b (00:11:22:33:44:55:66:77) did not acknowledge a request: the requests queued for it are dropped until it answers again. ...
+Device 1a2b (00:11:22:33:44:55:66:77) answers again: 1 request(s) were dropped while it was not reachable
+```
+
+The first line alone is common: the device is switched off, out of range, or its battery is empty. But if the device __keeps sending its values__, it has power and is in range. The path __to__ the device is broken, while the path __from__ the device works: in a Zigbee network, the two can be different.
+
+__A likely cause: the router the device is attached to, its parent.__ The parent still passes on what the device sends, but no longer delivers what is sent to the device. This was seen with a radiator valve attached to a smart bulb: another valve on the same bulb worked normally.
+
+__The fix: make the device choose another parent.__
+
+1. Find the parent: in [WebUI > Network > Mesh graph](WebUI_Network-Mesh.md), refresh the [associated devices](WebUI_Network-Mesh.md#refreshing-the-associated-devices-alone), click the device and read *Attached to*. If no router declares it, start with the mains powered devices closest to it, one at a time.
+1. Check that another router is in range of the device: a plug, a wired switch, or the coordinator.
+1. Switch the parent off __at the wall__ or unplug it, for 5 to 10 minutes. Switching a bulb off from DomoticZ is not enough: it stays in the network. The other devices attached to it also have to move, and can be silent for a while.
+1. If the device is still silent after that, take its batteries out and put them back, with the old parent still off.
+1. Send a command to the device, and check that it reacts and that the two lines have stopped.
+
+There is no need to remove the device from the plugin or to pair it again.
+
+You can then switch the old parent back on. If the problem returns, the device has probably gone back to it: keep that router out of the network, or add a better one close to the device. A bulb that is often switched off at the wall is a poor router, see [The classic trap](WebUI_Network-Mesh.md#the-classic-trap-a-smart-bulb-on-a-wall-switch).
+
+If changing the parent doesn't help, see [Document a malfunctioning device](Troubleshooting_Document-a-malfunctioning-device.md) before asking for [support](#q1-where-can-i-get-support-).
 
 ------------
 
