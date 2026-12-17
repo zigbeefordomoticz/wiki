@@ -27,6 +27,7 @@
 * [T7. The topology shows only the coordinator, or the routers disappear after a restart](#t7-the-topology-shows-only-the-coordinator-or-the-routers-disappear-after-a-restart)
 * [T8. With a Texas Instruments coordinator, new devices leave and join again in a loop](#t8-with-a-texas-instruments-coordinator-new-devices-leave-and-join-again-in-a-loop)
 * [T9. A device still sends its values, but doesn't react to commands](#t9-a-device-still-sends-its-values-but-doesnt-react-to-commands)
+* [T10. The log says `did not acknowledge a request`: how do I check the route to the device ?](#t10-the-log-says-did-not-acknowledge-a-request-how-do-i-check-the-route-to-the-device-)
 
 ## Errors
 
@@ -331,12 +332,14 @@ The table fills up again over time if you pair and remove many devices. Repeat t
 
 ## T9. A device still sends its values, but doesn't react to commands
 
-The widgets of the device are updated (temperature, valve position…), but a command from DomoticZ has no effect. In the log (plugin __9.1.011 and above__) these two lines come back for the same device, where `1a2b` is its short address:
+The widgets of the device are updated (temperature, valve position…), but a command from DomoticZ has no effect. In the log of plugin 9.1.011 and 9.1.012, these two lines come back for the same device, where `1a2b` is its short address:
 
 ```text
 Device 1a2b (00:11:22:33:44:55:66:77) did not acknowledge a request: the requests queued for it are dropped until it answers again. ...
 Device 1a2b (00:11:22:33:44:55:66:77) answers again: 1 request(s) were dropped while it was not reachable
 ```
+
+From plugin __9.1.013__, the first line is logged once, with the reason of the failure and the router the device was last heard through: see [T10](#t10-the-log-says-did-not-acknowledge-a-request-how-do-i-check-the-route-to-the-device-).
 
 The first line alone is common: the device is switched off, out of range, or its battery is empty. But if the device __keeps sending its values__, it has power and is in range. The path __to__ the device is broken, while the path __from__ the device works: in a Zigbee network, the two can be different.
 
@@ -348,13 +351,69 @@ __The fix: make the device choose another parent.__
 1. Check that another router is in range of the device: a plug, a wired switch, or the coordinator.
 1. Switch the parent off __at the wall__ or unplug it, for 5 to 10 minutes. Switching a bulb off from DomoticZ is not enough: it stays in the network. The other devices attached to it also have to move, and can be silent for a while.
 1. If the device is still silent after that, take its batteries out and put them back, with the old parent still off.
-1. Send a command to the device, and check that it reacts and that the two lines have stopped.
+1. Send a command to the device, and check that it reacts and that the log shows no new failure.
 
 There is no need to remove the device from the plugin or to pair it again.
 
 You can then switch the old parent back on. If the problem returns, the device has probably gone back to it: keep that router out of the network, or add a better one close to the device. A bulb that is often switched off at the wall is a poor router, see [The classic trap](WebUI_Network-Mesh.md#the-classic-trap-a-smart-bulb-on-a-wall-switch).
 
 If changing the parent doesn't help, see [Document a malfunctioning device](Troubleshooting_Document-a-malfunctioning-device.md) before asking for [support](#q1-where-can-i-get-support-).
+
+------------
+
+## T10. The log says `did not acknowledge a request`: how do I check the route to the device ?
+
+This answer applies to plugin **9.1.013 and above**. When a device doesn't confirm a request, the log says why, and through which router the device was last heard:
+
+```text
+Device 1a2b (00:11:22:33:44:55:66:77) did not acknowledge a request (APS_NO_ACK): the requests queued for it are dropped until it answers again. First one: rawaps_read_attribute_req cluster 0x0201 sequence 20. From the device: last heard through 3c4d, route record: 3c4d
+```
+
+The failure is logged once. When the device confirms a request again, the log says `acknowledges requests again`, with the number of requests dropped in between.
+
+__One line alone is not a problem__, above all for a battery device, which sleeps most of the time. Look further if the second message doesn't come after you have sent a command to the device, or if the same device fails again and again.
+
+__1. Read the reason__
+
+These are the names given by a Texas Instruments coordinator (Z-Stack). The other coordinators have their own, for example `DELIVERY_FAILED` with Silicon Labs.
+
+| Reason | What it means | Where to look |
+| --- | --- | --- |
+| `NWK_NO_ROUTE` | The coordinator looked for a path to the device and found none | The device is off or out of range. If it still sends its values, its parent is the suspect: see [T9](#t9-a-device-still-sends-its-values-but-doesnt-react-to-commands) |
+| `APS_NO_ACK` | The request was sent, but no confirmation came back | A sleeping device, a weak link, or a router on the way that is switched off |
+| `MAC_NO_ACK` | The first device on the path didn't confirm that it received the request | The first router, or the device itself if there is no router in between |
+| `MAC_TRANSACTION_EXPIRED` | The device is attached to the coordinator and didn't fetch the request in time | The device: battery, distance |
+
+__2. Read the path__
+
+| At the end of the line | What it means |
+| --- | --- |
+| `last heard directly` | No router between the device and the coordinator |
+| `last heard through 3c4d, route record: 3c4d` | One router, `3c4d` |
+| `last heard through 7e8f, route record: 5a6b > 7e8f` | Two routers: the device, then `5a6b`, then `7e8f`, then the coordinator |
+| `no route record` | The coordinator has not received the list of routers from this device. Use the *last heard through* router |
+| `last hop unknown` | Only a Texas Instruments coordinator gives this router. Use the route record |
+
+Be careful: this is the path __from__ the device. The requests __to__ the device can go through other routers. To see an estimate of that path, choose the coordinator in *Routes for* on the [Mesh graph](WebUI_Network-Mesh.md#computed-routes).
+
+__3. Check the router__
+
+1. Type its short id (`3c4d`) in the search of [WebUI > Management > Devices](WebUI_Management.md#device-management) to know which device it is.
+1. Is it always powered? A lamp switched off at the wall cuts off the devices behind it: see [The classic trap](WebUI_Network-Mesh.md#the-classic-trap-a-smart-bulb-on-a-wall-switch).
+1. Do other devices fail behind the same router? This command counts the failures for each router. Run it in the [folder of the logs](#q2-where-are-the-logs-), with the name of your log file:
+
+   ```bash
+   grep 'did not acknowledge' PluginZigbee_03.log | grep -oE 'last heard (through [0-9a-f]{4}|directly)' | sort | uniq -c | sort -rn
+   ```
+
+__4. Act__
+
+* __One router comes back for several devices__: keep it powered, move it, or replace it with a plug that stays on.
+* __One device only, and it doesn't react to commands__: make it choose another parent, as described in [T9](#t9-a-device-still-sends-its-values-but-doesnt-react-to-commands).
+* __The router is fine but the link is weak__: see [A device shows a low LQI](Troubleshooting_Low-LQI.md).
+* __Many devices, with different routers__: look at the coordinator and at the interference, see [T5](#t5-my-battery-devices-lose-the-connection-and-raising-the-transmit-power-doesnt-help).
+
+The `zigpySourceRouting` setting is not the first thing to try: it uses the route record of the device, so it changes nothing for a device that has none, and it doesn't repair a router that no longer delivers.
 
 ------------
 
