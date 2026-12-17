@@ -26,7 +26,7 @@ The errors are also kept in `Logs/PluginZigbee_log_error_history_<hardware id>.j
 The debugging options are in the WebUI, **Tools > Debug** (see [WebUI Tools](WebUI_Tools.md#debug)):
 
 * **What are you looking into?** turns on a starting set of modules for a type of problem (a device does not pair, a device does not update, radio or coordinator, firmware update);
-* **Limit the log** holds `MatchingNwkId` (*Only these devices*: pick the devices in the list), `LQIthreshold`, `loggingBackupCount` and `loggingMaxMegaBytes`;
+* **Limit the log** holds `MatchingNwkId` (*Only these devices*: pick the devices in the list), `MatchingNwkIdStrict` (*Hide messages not linked to a device*, plugin 9.1.013 and later), `LQIthreshold`, `loggingBackupCount` and `loggingMaxMegaBytes`;
 * **Modules** holds the switches, grouped by what they cover, with a search and *Restore defaults* (*Turn all off* before plugin 9.1.010).
 
 Switch on the modules you need and click **Save**. They take effect immediately, no restart needed (except `enablePluginLogging`, `loggingBackupCount` and `loggingMaxMegaBytes`).
@@ -39,13 +39,30 @@ Don't forget to disable the debug modules once you are done: some of them are ve
 
 | Option | Purpose |
 | ------- | -------- |
-| `MatchingNwkId` | Limits the debug messages linked to a device to the devices you choose in *Only these devices*; none chosen means all devices. The plugin stores their short addresses (Nwkid) separated by commas (`a1b2,3c4d`), `ffff` for all devices (before plugin 9.1.009, you type them). Messages that are not linked to a device are always logged. |
+| `MatchingNwkId` | Limits the debug messages linked to a device to the devices you choose in *Only these devices*; none chosen means all devices. The plugin stores their short addresses (Nwkid) separated by commas (`a1b2,3c4d`), `ffff` for all devices (before plugin 9.1.009, you type them). See [which messages are logged](#which-debug-messages-are-logged). |
+| `MatchingNwkIdStrict` | Plugin 9.1.013 and later. *Hide messages not linked to a device*: with devices chosen in *Only these devices*, also leaves out the debug messages of the plugin itself. Off by default; no effect when no device is chosen. |
 | `LQIthreshold` | Logs every report received from a device with an LQI at or under this value, to spot devices with a weak link. 0 (default) turns it off. |
 | `enablePluginLogging` | Enabled by default: the plugin logs go to the plugin log file (see above). Disabled: they go to the DomoticZ log. Requires a plugin restart. |
 | `loggingBackupCount` | Number of old log files kept (default 7). Requires a plugin restart. |
 | `loggingMaxMegaBytes` | 0 (default): new log file every day. Above 0: new log file when the file reaches this size in MB. Requires a plugin restart. |
 | `logDeviceUpdate` | Enabled by default: logs each update of a DomoticZ widget by the plugin. |
 | `logThreadName` | Adds the thread, the module and the device short address to each message. Useful when you send logs to the developers. |
+
+### Which debug messages are logged
+
+When you choose devices in *Only these devices*, the modules you switched on log:
+
+| Debug message about | *Hide messages not linked to a device* off (default) | On |
+| ------- | -------- | -------- |
+| a device you chose | logged | logged |
+| another device, or a group | hidden | hidden |
+| no device: radio, web server, plugin start, messages sent to all devices | logged | hidden |
+
+* Leave the switch off when you send logs to the developers: what the radio or the plugin does around the problem often explains it. Switch it on when the log is too long to follow. It also hides the few messages about your device that don't carry its short address.
+* Only the debug messages are filtered. Errors, warnings, status messages and the widget updates (`UpdateDevice`) are logged for every device.
+* For a problem with a group or with the coordinator, choose no device.
+
+Before plugin 9.1.013, there is no switch: with devices chosen, the messages not linked to a device are hidden, and so are some messages about the devices you chose. If a message you expect is missing, choose no device.
 
 ### The main debug modules
 
@@ -104,6 +121,7 @@ See also [Dealing with not-optimized devices](Problem_Dealing-with-none-optimize
 ### Case 3: The coordinator doesn't start or loses the connection
 
 1. Enable the module of your coordinator (`ZigpyZNP`, `ZigpyEZSP`, `ZigpydeCONZ` or `ZigpyBLZ`) and `TransportZigpy`.
+1. Choose no device in *Only these devices*: the messages of the radio can be about any device, or none.
 1. Restart the plugin and collect the logs from the start.
 
 ## Short Address and IEEE

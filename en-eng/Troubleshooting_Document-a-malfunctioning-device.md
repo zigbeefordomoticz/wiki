@@ -121,7 +121,7 @@ No error is also a finding: write it in the report.
 
 The WebUI shows the state of the device. The log shows what happened. To get useful logs:
 
-1. In *Tools > Debug*, under *Limit the log*, choose the device in **Only these devices**, so that the log only holds the debug messages of this device (see [Debug](WebUI_Tools.md#debug)).
+1. In *Tools > Debug*, under *Limit the log*, choose the device in **Only these devices**, so that the log leaves out the debug messages of the other devices (see [Debug](WebUI_Tools.md#debug)). Leave *Hide messages not linked to a device* off (plugin 9.1.013 and later).
 1. Switch on the modules that match the symptom (see the [table below](#4-what-to-collect-for-each-symptom)), or start from the *What are you looking into?* card *A device does not update*. Also switch on `logThreadName`: each line then shows the module and the short id of the device.
 1. Click **Save**. No restart is needed.
 

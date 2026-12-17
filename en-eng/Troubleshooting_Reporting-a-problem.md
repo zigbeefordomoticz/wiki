@@ -101,7 +101,7 @@ This is not an error: it is an invitation to open an issue on z4d-certified-devi
 
 By default, the plugin doesn't write debug messages. To understand a problem, or to send useful logs, you enable the debug modules of the part of the plugin concerned, in **WebUI > Tools > Debug**: switch them on, or start from one of the *What are you looking into?* cards, then **Save** (before plugin 9.1.009: enable **Advanced settings** to see them, then **Validate**). They take effect immediately, without restart. The full list is in [Debug mode](Problem_Debuging-mode.md#the-debugging-options).
 
-1. **Limit to one device**: in *Only these devices* (`MatchingNwkId`), pick the device, or several (before plugin 9.1.009: type its short address, for example `a1b2`, or several separated by commas). Leave it empty (all devices, `ffff`) when you pair a new device, as its short address is not known yet.
+1. **Limit to one device**: in *Only these devices* (`MatchingNwkId`), pick the device, or several (before plugin 9.1.009: type its short address, for example `a1b2`, or several separated by commas). Leave it empty (all devices, `ffff`) when you pair a new device, as its short address is not known yet, and for a problem with the coordinator, a group or the WebUI. Leave *Hide messages not linked to a device* off (plugin 9.1.013 and later): what the plugin itself does around the problem is useful.
 1. **Enable the modules** that match the problem:
 
    | Problem | Modules |
