@@ -146,16 +146,46 @@ Domoticz On
 
 ### 2.3 Not covered
 
+- **An On made at the device itself**: a wall switch, the button on a relay
+  module, a power-on that restores the previous state. The device switches its
+  relay by itself and only *reports* the new state. The plugin sends nothing
+  back, so there is no device-side auto-off. See 2.4.
 - Commands that do not go through `actuator_on()`: group commands, Toggle,
   set-level with on/off on dimmers, and devices driven through Tuya datapoints
   (`TS0601`).
 - Reading back the remaining time (OnTime) into Domoticz.
 
+### 2.4 Auto-off after a wall press: use Domoticz
+
+A wall press still reaches Domoticz: the device reports On, and the plugin
+updates the widget. The timing after that is done on the Domoticz side:
+
+- **Off Delay** on the widget (*Edit* the switch, *Off Delay* in seconds).
+  Domoticz applies it to every update that turns the widget On, whatever its
+  origin, then sends an Off command to the plugin when the delay is up. A new
+  On restarts the delay (Domoticz source, `CSQLHelper::UpdateValueInt` in
+  `main/SQLHelper.cpp`).
+- A **dzVents** script on the widget, when more than a fixed delay is needed,
+  for instance `device.switchOff().afterSec(20)` next to an interlock between
+  two gangs.
+- A **virtual device** (for instance a Blinds device for a shutter on two
+  gangs) that drives the real switches from dzVents.
+
+These only work while Domoticz runs. Keep `OnOffOnTimeDelay` as well: an On sent
+from Domoticz is then timed by the device itself, and the later Off from
+Domoticz simply finds the relay already Off.
+
+The plugin does not try to send the countdown again when the device reports an
+On. The report of its own On looks the same as a wall press, periodic reports
+would restart the countdown, and on a Tuya countdown device (see 3) a timer left
+running after a wall Off would switch the relay back On.
+
 ---
 
 ## 3. What is specific to Tuya
 
-Many Tuya relays and plugs (`TS0001` to `TS0004`, `TS011F`…) use command `0x42`
+Many Tuya relays, plugs and wall switches (`TS0001` to `TS0004`, `TS0011` to
+`TS0013`, `TS011F`…) use command `0x42`
 for their **countdown** feature, in a way that departs from the ZCL:
 
 - `0x42` **does not switch the relay On**. It only starts a countdown.
@@ -165,7 +195,12 @@ for their **countdown** feature, in a way that departs from the ZCL:
 - On, Off or Toggle cancel a running countdown.
 - Tuya documents OffWaitTime = OnTime.
 - While a countdown runs, the device reports the time left in the OnTime
-  attribute (`0x4001`), in seconds, every 60 s.
+  attribute (`0x4001`), in seconds, every 60 s. It also reports OnTime and
+  OffWaitTime when the countdown starts and when it ends: on a TS0012
+  `_TZ3000_zmlunnhy`, a 20 s countdown gave `4001 = 20` right after the On,
+  then `4001 = 0` and the Off about 21 s later.
+- A press on the wall switch starts no countdown: the device reports the On
+  alone, with no OnTime.
 
 zigbee-herdsman-converters (Zigbee2MQTT) implements exactly this in
 `tuya.on_off_countdown`: send the state first, then `onWithTimedOff` with
@@ -192,6 +227,15 @@ configuration (see [Device configuration attributes](device-configuration-attrib
 The flag belongs in the device configuration, not in a user Param: the
 behaviour depends on the model and firmware, a wrong choice is unsafe, and
 Tuya devices driven through datapoints (`TS0601`) work differently again.
+
+**Inching is a different feature.** Some Tuya devices can switch Off by
+themselves after *every* On, wall presses included. Tuya calls it *inching*. It
+is set once, through the private cluster `0xE000` (command `0xFB`, attribute
+`0xD003`), and has nothing to do with `0x42`. The plugin does not support it.
+Which devices have it depends on the firmware: zigbee-herdsman-converters
+enables it for some `TS0001` to `TS0004`, `TS000F` and `TS0726` manufacturer
+ids, and a `TS0011` `_TZ3000_ji4araar` was seen with it, while a `TS0012`
+`_TZ3000_zmlunnhy` has none.
 
 ---
 
@@ -230,3 +274,12 @@ switches On at the end of it. Send an Off to cancel.
   `on_off_countdown` (toZigbee and fromZigbee).
 - Zigbee2MQTT device page
   [MHCOZY TYWB 4ch-RF](https://www.zigbee2mqtt.io/devices/TYWB_4ch-RF.html).
+- Tuya,
+  [Zigbee multiple switch access standard](https://developer.tuya.com/en/docs/connect-subdevices-to-gateways/tuya-zigbee-multiple-switch-access-standard?id=K9ik6zvnqr09m):
+  countdown (DP 7 to 10, `0x42`) and inching (DP 19, cluster `0xE000`).
+- Domoticz source,
+  [`main/SQLHelper.cpp`](https://github.com/domoticz/domoticz/blob/development/main/SQLHelper.cpp):
+  `CSQLHelper::UpdateValueInt` (Off Delay).
+- Plugin issue
+  [#2424](https://github.com/zigbeefordomoticz/Domoticz-Zigbee/issues/2424):
+  TS0012 `_TZ3000_zmlunnhy`, countdown, wall press, inching.
