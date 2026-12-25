@@ -103,6 +103,7 @@ Devices that need a specific setup or have known limits, by brand.
 * [Profalux](Corner_Profalux-corner.md)
 * [Schneider Wiser](Corner_Schneider_Wiser.md)
   * [Schneider Wiser setup](Corner_Wiser-Setup.md)
+* [Sonoff AirGuard TH](Corner_Sonoff-AirGuard.md) — show other rooms on its screen
 
 <a name="what-to-do-if-the-device-doesnt-behave-correctly"></a>
 ## 7. When something goes wrong

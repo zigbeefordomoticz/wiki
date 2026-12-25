@@ -141,6 +141,7 @@ Then click *Save parameters*: they are sent to the device at its next heartbeat.
 | ecCompensation | Electrical-conductivity offset added to the reading | Tuya TS0601 pool sensors |
 | eraticTempRange | Range of accepted temperatures, `[min, max]` in °C, bounds included (default `[-50, 100]`). A temperature outside it is dropped. From plugin 9.1.011. See [Aberrant Temp in the log](Troubleshooting_Aberrant-values.md) | Devices with a temperature widget |
 | disableTrackingEraticValue | 1: temperatures outside the accepted range are dropped without logging "Aberrant Temp". See [Aberrant Temp in the log](Troubleshooting_Aberrant-values.md) | Devices with a temperature widget |
+| SensorRoom | Number of the room the sensor measures, 0 = none. A device set to the same room uses its temperature and humidity: today the [Sonoff AirGuard TH](Corner_Sonoff-AirGuard.md). Separate from `DanfossRoom` and `WiserRoomNumber`. From 9.1.XXX | Any temperature or humidity sensor |
 
 ## Alarms / Tuya Siren (TS0601)
 
@@ -293,6 +294,8 @@ Then click *Save parameters*: they are sent to the device at its next heartbeat.
 | SONOFF_TEMP_CALIBRATION | Temperature offset written into the sensor, in °C: -50 to 50 in 0.1 steps (`-1.5`). Before 9.1.011, whole degrees from 0 to 50 only | Sonoff SNZB-02B, SNZB-02P, SNZB-02D, SNZB-02DR2, SNZB-02LD, SNZB-02WD |
 | SONOFF_HUMI_CALIBRATION | Humidity offset written into the sensor, in %RH: -50 to 50 in 0.1 steps (`2.5`). Since 9.1.011 | Sonoff SNZB-02B, SNZB-02P, SNZB-02D, SNZB-02DR2, SNZB-02WD |
 | SONOFF_TEMP_UNIT | Temperature unit: 0 Celsius, 1 Fahrenheit | Sonoff SNZB-02LD |
+| RemoteRoom1, RemoteRoom2 | Rooms shown on the screen: the `SensorRoom` number of their sensor. 0 = none. From 9.1.XXX, see [Sonoff AirGuard TH](Corner_Sonoff-AirGuard.md) | Sonoff SNZB-02DR2 |
+| RemoteRoomFreq | Seconds between two updates of the remote rooms: 1800 by default, 300 at least, 0 = stop showing them. From 9.1.XXX | Sonoff SNZB-02DR2 |
 | SONOFF_REALTIME_IRRIGATION_DURATION | Real-time irrigation duration (seconds, uint32) | Sonoff SWV smart valve |
 | SONOFF_REALTIME_IRRIGATION_VOLUME | Real-time irrigation volume (litres, uint32) | Sonoff SWV smart valve |
 | SONOFF_DAILY_IRRIGATION_VOLUME | Daily irrigation volume (litres, uint32) | Sonoff SWV smart valve |
