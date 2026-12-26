@@ -29,6 +29,12 @@ The AirGuard is in the living room, and shows the bedroom and the garden:
 
 On its screen, the AirGuard shows the bedroom as **EXT1** and the garden as **EXT2**: it cannot show the names.
 
+| Two rooms | One room |
+| --------- | -------- |
+| ![AirGuard screen with EXT1 at 10.2 °C and EXT2 at 13.3 °C and 79 %](../Images/Sonoff-AirGuard-two-rooms.jpg) | ![AirGuard screen with EXT1 at 10.9 °C and dashes in place of the second room](../Images/Sonoff-AirGuard-one-room.jpg) |
+
+The large figures are the measures of the AirGuard itself. The dashes mean that it has no value to show there.
+
 In the **JSON** view, keep the parameters already there and add these to them. A name needs double quotes there, but not in the fields view.
 
 ## Parameters
