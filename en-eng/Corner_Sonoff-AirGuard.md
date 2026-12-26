@@ -10,11 +10,11 @@ The AirGuard TH is a battery temperature and humidity sensor with a screen. Besi
 
 ## Show another room
 
-You give a number to each room, from 1, then use the same number on the sensor and on the AirGuard. Parameters are changed in *Management > Devices*, button *Parameters* of the device (see [Device parameters](HowTo_Device-parameters.md)).
+You give a name to each room, then use the same name on the sensor and on the AirGuard. Parameters are changed in *Management > Devices*, button *Parameters* of the device (see [Device parameters](HowTo_Device-parameters.md)).
 
-1. On the sensor of the other room, add the parameter `SensorRoom` with the number of the room, for example `1`, and save.
-1. On the AirGuard, add the parameter `RemoteRoom1` with the same number, and save.
-1. For a second room, do the same with another number and `RemoteRoom2`.
+1. On the sensor of the other room, add the parameter `SensorRoom` with the name of the room, for example `Bedroom`, and save.
+1. On the AirGuard, add the parameter `RemoteRoom1` with the same name, and save.
+1. For a second room, do the same with another name and `RemoteRoom2`.
 1. Press the button on the back of the AirGuard briefly. It sleeps most of the time, and the plugin sends the values when it hears from it.
 
 ### Example
@@ -23,17 +23,19 @@ The AirGuard is in the living room, and shows the bedroom and the garden:
 
 | Device | Parameters |
 | ------ | ---------- |
-| Bedroom sensor | `{"SensorRoom": 1}` |
-| Garden sensor | `{"SensorRoom": 2}` |
-| AirGuard | `{"RemoteRoom1": 1, "RemoteRoom2": 2}` |
+| Bedroom sensor | `{"SensorRoom": "Bedroom"}` |
+| Garden sensor | `{"SensorRoom": "Garden"}` |
+| AirGuard | `{"RemoteRoom1": "Bedroom", "RemoteRoom2": "Garden"}` |
 
-In the **JSON** view, keep the parameters already there and add these to them.
+On its screen, the AirGuard shows the bedroom as **EXT1** and the garden as **EXT2**: it cannot show the names.
+
+In the **JSON** view, keep the parameters already there and add these to them. A name needs double quotes there, but not in the fields view.
 
 ## Parameters
 
 | Parameter | Set it on | Values |
 | --------- | --------- | ------ |
-| `SensorRoom` | the sensor of the room | Number of the room it measures. 0 = none |
+| `SensorRoom` | the sensor of the room | Name of the room it measures. 0 = none |
 | `RemoteRoom1` | the AirGuard | First room to show. 0 = none |
 | `RemoteRoom2` | the AirGuard | Second room to show. 0 = none |
 | `RemoteRoomFreq` | the AirGuard | Seconds between two updates: 1800 by default, 300 at least. 0 = stop showing the rooms |
@@ -42,8 +44,9 @@ The AirGuard also accepts the comfort range and calibration parameters of the [S
 
 ## Good to know
 
+* **Room names:** capital letters and extra spaces do not matter, accents do. A number from 1 also works in place of a name.
 * **The values are not live.** The AirGuard refreshes them on its screen every 30 minutes, or when you press the button on its back. A shorter `RemoteRoomFreq` uses more battery.
-* **Several sensors with the same room number** are averaged.
+* **Several sensors with the same room** are averaged.
 * **Thermostats and radiator valves are ignored**, even with a `SensorRoom`: they measure the temperature next to the radiator.
 * **A sensor silent for 3 hours** is no longer used. When a room has no other sensor, the AirGuard is told that the room is offline.
 * **Limits of the screen:** a temperature below -20 °C or above 60 °C is sent as offline.
@@ -52,7 +55,7 @@ The AirGuard also accepts the comfort range and calibration parameters of the [S
 
 ## The other room is not shown
 
-1. Check that the number is the same in `SensorRoom` and in `RemoteRoom1` or `RemoteRoom2`.
+1. Check that the room name is the same in `SensorRoom` and in `RemoteRoom1` or `RemoteRoom2`.
 1. Check that the sensor still reports: its widget in Domoticz must have a recent update.
 1. Look at the Domoticz log. *AirGuard firmware … cannot show remote rooms* means that the firmware must be updated.
 1. Press the button on the back of the AirGuard, and wait a few seconds.
