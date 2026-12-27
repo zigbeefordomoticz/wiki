@@ -182,6 +182,8 @@ Look at your list, then choose the `reverse_proxy` address of Domoticz in the Ca
 
 Local scripts often need `127.0.0.1` in the list, and so do the dzVents `openURL` calls to Domoticz itself. In that case keep it, use `192.168.1.10:8080` in the Caddyfile, and list exact addresses of your network instead of `192.168.1.*`, which also covers the Domoticz machine.
 
+Another loopback address does not help: on Linux, a connection to `127.0.0.2:8080` still comes from `127.0.0.1`. To see the address Caddy connects from, run `ip route get <address in the Caddyfile>` on the Caddy machine and read the value after `src`.
+
 If Domoticz or Caddy runs in a Docker container, Domoticz may see an address of a Docker network instead (often `172.17.0.1`, or another `172.*` address): that address must not be in the list either.
 
 Keep the two `header_up` lines in all cases, and run the checks of step 6.
@@ -212,7 +214,35 @@ Some Domoticz mobile apps cannot send a Caddy user name and password. If you nee
 
 For one more barrier, Caddy can require a certificate installed on each of your devices (mutual TLS, or mTLS). A client without it is refused before it reaches Domoticz or the WebUI, even if one of the logins is misconfigured.
 
-It needs a private certificate authority, and a client certificate (`.p12` file) imported on every phone and computer. Some mobile apps cannot use one: try yours first. In the Caddyfile, add `client_auth` to the `tls` block:
+It needs a private certificate authority, and a client certificate (`.p12` file) imported on every phone and computer. Some mobile apps cannot use one: try yours first.
+
+**Create the authority**, once, on a computer that is not reachable from the Internet:
+
+```shell
+mkdir -m 700 ~/mtls && cd ~/mtls
+openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 -keyout client-ca.key -out client-ca.crt -subj "/CN=Domoticz client CA"
+```
+
+`openssl` asks for a password that protects `client-ca.key`. Whoever has this key and its password can create valid certificates: never copy it to the Caddy machine.
+
+**Create one certificate per device**, here for a device named `phone`:
+
+```shell
+openssl req -newkey rsa:2048 -nodes -keyout phone.key -out phone.csr -subj "/CN=phone"
+printf 'extendedKeyUsage=clientAuth\n' > client.ext
+openssl x509 -req -in phone.csr -CA client-ca.crt -CAkey client-ca.key -CAcreateserial -extfile client.ext -days 730 -sha256 -out phone.crt
+openssl pkcs12 -export -inkey phone.key -in phone.crt -certfile client-ca.crt -out phone.p12
+```
+
+The last command asks for a password: you type it again when you import `phone.p12` on the device. With this configuration, Caddy accepts every certificate signed by your authority until it expires. If you lose a device, create a new authority and new certificates.
+
+**Import the `.p12` file** on the device:
+
+* Firefox on a computer: *Settings* > *Privacy & Security* > *Certificates* > *View Certificates* > *Your Certificates* > *Import*;
+* Android: in the system settings, look for *Install a certificate*, then *VPN & app user certificate*;
+* Firefox for Android also needs a hidden setting, as reported by a user: in *Settings* > *About Firefox*, tap the logo five times, then turn on *Use third party CA certificates* in *Settings* > *Secret Settings*.
+
+**Turn it on in Caddy**: copy `client-ca.crt` (not the key) to `/etc/caddy/`, and add `client_auth` to the `tls` block of the Caddyfile:
 
 ```
 	tls {
@@ -226,7 +256,7 @@ It needs a private certificate authority, and a client certificate (`.p12` file)
 	}
 ```
 
-`client-ca.crt` is the certificate of your own authority. Its private key must not stay on the Caddy machine. See the [Caddy `client_auth` documentation](https://caddyserver.com/docs/caddyfile/directives/tls#client_auth). Keep the logins: the certificate comes on top of them. The checks of step 6 then need the client certificate too (`curl --cert` and `--key`). Check in the Caddy log that the certificate of the site is still renewed.
+See the [Caddy `client_auth` documentation](https://caddyserver.com/docs/caddyfile/directives/tls#client_auth). Keep the logins: the certificate comes on top of them. The checks of step 6 then need the client certificate too (`curl --cert` and `--key`). Check in the Caddy log that the certificate of the site is still renewed.
 
 ## 6- Check the login
 
