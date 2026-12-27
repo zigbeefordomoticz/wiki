@@ -134,7 +134,7 @@ domoticz.example.com {
 	# Everything else is Domoticz
 	handle {
 		reverse_proxy 127.0.0.1:8080 {
-			# Domoticz reads these headers to find the client address:
+			# Domoticz can read these headers to find the client address:
 			# never let a client send them (see "Domoticz keeps its own login")
 			header_up -Forwarded*
 			header_up -X-Real-IP
@@ -167,27 +167,66 @@ Always validate the main `/etc/caddy/Caddyfile`: it also checks the files it imp
 
 ### Domoticz keeps its own login
 
-Requests reach Domoticz from Caddy, so from `127.0.0.1`. Domoticz does not ask for a user name and password from the addresses listed in *Setup* > *Settings* > *Security* > *Trusted Networks* (*Local Networks* in older versions). Many setups list `127.0.0.1` there, so that scripts on the Domoticz machine can call the JSON API without storing a password.
+Domoticz does not ask for a user name and password from the addresses listed in *Setup* > *Settings* > *Security* > *Local Networks (no username/password)*, also called *Trusted Networks*. With the Caddyfile above, every request coming through Caddy reaches Domoticz from `127.0.0.1`.
 
-Since version 2023.1, Domoticz handles reverse proxies. When a request comes from a trusted address **and** carries a proxy header, Domoticz checks the client address written in that header instead of the address of the connection. It reads `Forwarded`, then `X-Forwarded-For`, then `X-Real-IP`, and uses the first address of the first one present. So you can keep `127.0.0.1` in *Trusted Networks*:
+**So the address Caddy connects from must not be in that list.** Otherwise, depending on the Domoticz version and settings, anyone who gets past Caddy is an administrator of Domoticz, without a Domoticz login. With the mobile-app variant below, that means anyone on the Internet.
 
-* a script on the Domoticz machine connects to `127.0.0.1:8080` without a proxy header: it is trusted and needs no login;
-* a request through Caddy comes from `127.0.0.1` with `X-Forwarded-For: <client Internet address>`: Domoticz checks the Internet address, which is not trusted, and asks for its login.
+Look at your list, then choose the `reverse_proxy` address of Domoticz in the Caddyfile (`192.168.1.10` is the LAN address of the Domoticz machine):
 
-This only holds as long as the client cannot write that header itself:
+| Your list covers | Address to use in the Caddyfile |
+| --- | --- |
+| neither `127.0.0.1` nor `192.168.1.10` | `127.0.0.1:8080` |
+| `192.168.1.10` (for example with `192.168.1.*`), but not `127.0.0.1` | `127.0.0.1:8080` |
+| `127.0.0.1` (for example with `127.0.0.*`), but not `192.168.1.10` | `192.168.1.10:8080` |
+| both | Neither is safe with every Domoticz version: first remove one of them from the list |
 
-* Caddy sets `X-Forwarded-For` itself and ignores the value sent by the client. Do not configure Caddy's [`trusted_proxies`](https://caddyserver.com/docs/caddyfile/options#trusted-proxies) unless another proxy stands in front of Caddy: with it, Caddy keeps the addresses the client sent, and Domoticz uses the first one.
-* Caddy handles only the `X-Forwarded-*` headers. It passes `Forwarded` and `X-Real-IP` to Domoticz as the client sent them, and Domoticz reads `Forwarded` **first**. Without the two `header_up` lines of step 5, anyone sending `Forwarded: for=127.0.0.1` is taken for the Domoticz machine and gets in without a Domoticz login. Domoticz takes every header whose name starts with `Forwarded`, hence the `*`.
+Local scripts often need `127.0.0.1` in the list, and so do the dzVents `openURL` calls to Domoticz itself. In that case keep it, use `192.168.1.10:8080` in the Caddyfile, and list exact addresses of your network instead of `192.168.1.*`, which also covers the Domoticz machine.
 
-Step 6 checks both.
+If Domoticz or Caddy runs in a Docker container, Domoticz may see an address of a Docker network instead (often `172.17.0.1`, or another `172.*` address): that address must not be in the list either.
 
-> Domoticz older than 2023.1 ignores these headers: every request through Caddy is `127.0.0.1` to it. There, an entry covering `127.0.0.1` lets every request coming through Caddy in without a Domoticz login. Upgrade Domoticz, or remove `127.0.0.1` from the list.
+Keep the two `header_up` lines in all cases, and run the checks of step 6.
 
-**Another way, which does not depend on headers:** make Caddy connect to Domoticz from an address that is **not** in *Trusted Networks*, for example `reverse_proxy 192.168.1.10:8080` (the LAN address of the Domoticz machine instead of `127.0.0.1`), or Caddy in a Docker container. Domoticz then never trusts Caddy, whatever the headers say, and every request through Caddy needs a Domoticz login. List exact addresses in *Trusted Networks* in that case: `192.168.1.*` also covers the address of the Domoticz machine itself. Keep the two `header_up` lines anyway.
+#### Why not rely on the proxy headers
+
+Domoticz can also find the real client address in a header written by the proxy. When a request comes from a trusted address **and** carries that header, Domoticz checks the address in the header instead. How it does this has changed several times:
+
+| Domoticz version | If the address Caddy connects from is trusted |
+| --- | --- |
+| before 2023.1 | The headers are ignored: **no Domoticz login for any request through Caddy** |
+| 2023.1 to 2026.2 | Domoticz reads `Forwarded`, then `X-Forwarded-For`, then `X-Real-IP`, and asks for its login if the client address is not trusted. Safe only if the client cannot send these headers itself |
+| 2026.3 | The headers are ignored, and no setting changes it: **no Domoticz login for any request through Caddy** |
+| 2026.4 and later | Domoticz reads only the header chosen in *Setup* > *Settings* > *Security* > *Reverse proxy header*, `X-Forwarded-For` by default |
+
+From 2026.4 on, leave *Reverse proxy header* on `X-Forwarded-For`, the header Caddy writes. With *None*, `X-Real-IP` or `Forwarded`, Domoticz does not find the client address and trusts every request through Caddy. Restart Domoticz after changing this setting.
+
+The Caddyfile must also keep a client from choosing its own address:
+
+* Caddy sets `X-Forwarded-For` itself and ignores the value sent by the client. Do not remove this header in the Caddyfile, and do not configure Caddy's [`trusted_proxies`](https://caddyserver.com/docs/caddyfile/options#trusted-proxies) unless another proxy stands in front of Caddy.
+* Caddy passes `Forwarded` and `X-Real-IP` on as the client sent them. The two `header_up` lines remove them. Domoticz up to 2026.2 takes every header whose name starts with `Forwarded`, hence the `*`.
 
 ### Domoticz mobile apps
 
-Some Domoticz mobile apps cannot send a Caddy user name and password. If you need one of them, move the `basic_auth` block inside `handle @z4d { … }`: the plugin WebUI keeps the Caddy login, and Domoticz relies on its own login only.
+Some Domoticz mobile apps cannot send a Caddy user name and password. If you need one of them, move the `basic_auth` block inside `handle @z4d { … }`: the plugin WebUI keeps the Caddy login, and Domoticz relies on its own login only. Before you do, make sure that the address Caddy connects from is not trusted (see above).
+
+### Optional: client certificates
+
+For one more barrier, Caddy can require a certificate installed on each of your devices (mutual TLS, or mTLS). A client without it is refused before it reaches Domoticz or the WebUI, even if one of the logins is misconfigured.
+
+It needs a private certificate authority, and a client certificate (`.p12` file) imported on every phone and computer. Some mobile apps cannot use one: try yours first. In the Caddyfile, add `client_auth` to the `tls` block:
+
+```
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+		client_auth {
+			mode require_and_verify
+			trust_pool file /etc/caddy/client-ca.crt
+		}
+	}
+```
+
+`client-ca.crt` is the certificate of your own authority. Its private key must not stay on the Caddy machine. See the [Caddy `client_auth` documentation](https://caddyserver.com/docs/caddyfile/directives/tls#client_auth). Keep the logins: the certificate comes on top of them. The checks of step 6 then need the client certificate too (`curl --cert` and `--key`). Check in the Caddy log that the certificate of the site is still renewed.
 
 ## 6- Check the login
 
@@ -220,6 +259,14 @@ Run these from any computer that can reach `domoticz.example.com`. Use the user 
 
   prints `401` with the Caddyfile of step 5. With the mobile-app variant (login on the WebUI only), it prints `200`, and the page is the Domoticz login.
 
+* Domoticz asks for its own login, whatever the Caddy login. Run this from outside your home network. It asks for the Caddy password, then must print `401` (with the mobile-app variant, remove `-u zigbee`):
+
+  ```shell
+  curl -s -o /dev/null -w '%{http_code}\n' -u zigbee 'https://domoticz.example.com/json.htm?type=command&param=getdevices'
+  ```
+
+  `200` means Domoticz trusts the requests coming through Caddy (or that the Caddy user and password are also a Domoticz user and password: use a different pair). Close port `443` on your Internet box, then go back to "Domoticz keeps its own login" (step 5).
+
 * Domoticz does not trust a proxy header sent by the client. Each of these commands asks for the Caddy password, then must print `401` (with the mobile-app variant, remove `-u zigbee`):
 
   ```shell
@@ -229,7 +276,7 @@ Run these from any computer that can reach `domoticz.example.com`. Use the user 
   curl -s -o /dev/null -w '%{http_code}\n' -u zigbee -H 'X-Real-IP: 127.0.0.1' 'https://domoticz.example.com/json.htm?type=command&param=getdevices'
   ```
 
-  `200` means Domoticz let the request in without its own login: check the `header_up` lines and `trusted_proxies` (step 5). Caddy passes your user name and password on to Domoticz, so these also print `200` if the Caddy user and password are also a Domoticz user and password: use a different pair.
+  `200` means Domoticz let the request in without its own login: check the *Local Networks* list, the `header_up` lines and `trusted_proxies` (step 5). Caddy passes your user name and password on to Domoticz, so these also print `200` if the Caddy user and password are also a Domoticz user and password: use a different pair.
 
 * Port `80` is closed:
 
@@ -246,7 +293,7 @@ Then, from a device that is **not** on your home network (a phone on mobile data
 * `https://domoticz.example.com/z4d/` asks for the user name and password, then opens the WebUI;
 * in the WebUI, *Tools* > *Data*, the *Plugin log* item downloads the log file (the item is there when the plugin writes its own log file, `enablePluginLogging`).
 
-Run the checks of step 1 and of this step again after every change to the Caddyfile, to the *Plugin WebUI port*, or to the port forwarding on your Internet box.
+Run the checks of step 1 and of this step again after every change to the Caddyfile, to the *Plugin WebUI port*, to the Domoticz *Security* settings, or to the port forwarding on your Internet box, and after every Domoticz upgrade.
 
 ## 7- Domoticz custom menu
 
@@ -271,6 +318,7 @@ Opened through Caddy, Domoticz and the WebUI share the same address, so `/z4d/` 
 * [Caddy Automatic HTTPS: ACME challenges](https://caddyserver.com/docs/automatic-https#acme-challenges) (HTTP-01 on port 80, TLS-ALPN-01 on port 443, DNS)
 * [Caddy `tls` directive](https://caddyserver.com/docs/caddyfile/directives/tls) (`issuer acme`, `disable_http_challenge`, `dns`)
 * [Caddy DNS challenge](https://caddyserver.com/docs/automatic-https#dns-challenge), [DNS provider modules](https://github.com/caddy-dns), [How to use DNS provider modules](https://caddy.community/t/how-to-use-dns-provider-modules-in-caddy-2/8148)
+* [Caddy `tls` directive: `client_auth`](https://caddyserver.com/docs/caddyfile/directives/tls#client_auth) (client certificates)
 * [Caddy `reverse_proxy` headers](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#headers) (`X-Forwarded-*`, `header_up`)
 * [Caddy `trusted_proxies` global option](https://caddyserver.com/docs/caddyfile/options#trusted-proxies)
 * [Domoticz security setup](https://github.com/domoticz/domoticz/blob/development/SECURITY_SETUP.md) (*Trusted Networks*)
